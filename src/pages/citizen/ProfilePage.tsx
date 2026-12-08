@@ -45,7 +45,7 @@ function ProfileContent() {
     try {
       await updateProfile({ name: name.trim() || user.name, preferredLanguage: preferred, district: district || null });
       setLanguage(preferred);
-      toast('Profile updated for this demonstration session.', 'success');
+      toast('Profile updated.', 'success');
     } catch (err) {
       toast(errorMessage(err), 'error');
     } finally {
@@ -81,7 +81,7 @@ function ProfileContent() {
       />
 
       <div className="mt-6 space-y-4">
-        <SectionCard title="Profile" description="Changes apply to this demonstration session.">
+        <SectionCard title="Profile" description="Profile details are saved to your account.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-ink-800">
@@ -131,7 +131,7 @@ function ProfileContent() {
               <p className="mb-1.5 text-sm font-medium text-ink-800">Account role</p>
               <p className="flex h-11 items-center gap-2 rounded-lg border border-ink-200 bg-ink-50 px-3 text-sm text-ink-700">
                 <ShieldCheck className="size-4 text-brand-700" aria-hidden="true" />
-                {user.role} · demo session
+                {user.role}
               </p>
             </div>
           </div>

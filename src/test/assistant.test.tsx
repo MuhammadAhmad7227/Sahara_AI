@@ -75,7 +75,7 @@ describe('Assistant error copy', () => {
     const { ApiError } = await import('@/types/domain');
     expect(errorMessage(new ApiError(401, 'Unauthorized'))).toBe('Please log in to continue.');
     expect(errorMessage(new ApiError(401, 'Unauthorized', 'invalid_credentials'))).toBe(
-      'The email or password you entered is not correct.',
+      'Unable to sign in. Check your email, password and email confirmation.',
     );
     expect(errorMessage(new ApiError(500, 'boom'))).toBe('Something went wrong. Please try again.');
   });

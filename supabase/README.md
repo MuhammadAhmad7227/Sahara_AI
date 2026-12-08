@@ -65,3 +65,21 @@ The staging-based SQL import may set candidate links to null; source URL text
 remains in the original fields for review. Publication needs manual source and
 field verification; the interface does not perform it automatically. Real
 Supabase authentication and end-to-end review should be tested before use.
+
+## Citizen signup and login
+
+Citizen sign-in and registration use Supabase Auth and the same public Vite URL
+and publishable key; service-role keys must never go into Vite variables. New
+users always receive the citizen UI role, regardless of user-editable metadata.
+This does not grant admin or research reviewer permissions. The separate demo
+admin interface is not a real authorization system. Reviewer accounts continue
+to use `/research-review` and the server-side grant.
+
+Enable email/password signups and configure email confirmation, email delivery,
+and the production `/login` redirect in Supabase Auth settings before use.
+Confirmation links and live signup/login must be verified end-to-end. Session
+state is stored in sessionStorage (per browser tab); credentials are sent to
+Supabase, not persisted by the application. Password reset is disabled until a
+complete recovery flow and mail delivery are configured. Other dashboard data
+such as drafts and saved services remains local or demo data, not synced by
+signing in. Confirm Supabase email quotas and abuse controls before public launch.

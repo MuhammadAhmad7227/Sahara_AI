@@ -1,4 +1,5 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+vi.mock('@/services/api/auth', () => import('@/test/mockAuth'));
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
@@ -44,7 +45,7 @@ describe('Admin route protection', () => {
     renderAdmin(<AdminServicesPage />);
 
     expect(await screen.findByRole('heading', { name: /^Services$/i }, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getAllByText(/Domicile Certificate/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Domicile Certificate/)).length).toBeGreaterThan(0);
     expect(screen.getByRole('combobox', { name: /Filter by status/i })).toBeInTheDocument();
   });
 });

@@ -13,7 +13,7 @@ import { cn } from '@/utils/cn';
 import type { Language } from '@/types/domain';
 
 export default function RegisterPage() {
-  useDocumentTitle('Create an account', 'Create a Sahara AI account to save drafts, analyses and preferences.');
+  useDocumentTitle('Create an account', 'Create a Sahara AI account.');
 
   const { register } = useAuth();
   const { setLanguage, t } = useLanguage();
@@ -33,6 +33,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmationRequired, setConfirmationRequired] = useState(false);
 
   const strength = (() => {
     let score = 0;
@@ -63,7 +64,7 @@ export default function RegisterPage() {
     setErrors({});
     setSubmitting(true);
     try {
-      await register({
+      const user = await register({
         name: parsed.data.name,
         email: parsed.data.email,
         password: parsed.data.password,
@@ -71,7 +72,8 @@ export default function RegisterPage() {
         preferredLanguage: parsed.data.preferredLanguage,
       });
       setLanguage(parsed.data.preferredLanguage);
-      navigate('/dashboard', { replace: true });
+      if (user) navigate('/dashboard', { replace: true });
+      else setConfirmationRequired(true);
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {
@@ -92,7 +94,7 @@ export default function RegisterPage() {
             We collect only your name, email and language preference. No CNIC number is requested.
           </p>
 
-          <form onSubmit={submit} noValidate className="mt-5 space-y-4">
+          {confirmationRequired ? <div role="status" className="mt-5 rounded-lg bg-brand-50 p-4"><p>If registration was accepted, check your email for a confirmation link, then sign in. Check your spam folder too.</p><Link className="underline" to="/login">Go to login</Link></div> : <form onSubmit={submit} noValidate className="mt-5 space-y-4">
             <div>
               <label htmlFor="reg-name" className="mb-1.5 block text-sm font-medium text-ink-800">
                 Full name <span className="text-red-600">*</span>
@@ -229,7 +231,7 @@ export default function RegisterPage() {
                   className="mt-0.5 size-4 accent-brand-800"
                 />
                 <span>
-                  I understand that Sahara AI provides information from reviewed public sources and does not replace
+                  I understand that Sahara AI provides information that may need independent verification and does not replace
                   government offices, lawyers or programme authorities.
                 </span>
               </label>
@@ -249,7 +251,7 @@ export default function RegisterPage() {
             <Button type="submit" fullWidth size="lg" loading={submitting} leadingIcon={<UserPlus className="size-4" aria-hidden="true" />}>
               {submitting ? 'Creating account…' : 'Create account'}
             </Button>
-          </form>
+          </form>}
 
           <p className="mt-4 text-center text-sm text-ink-600">
             Already registered?{' '}

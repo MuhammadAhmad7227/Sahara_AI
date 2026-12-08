@@ -23,7 +23,7 @@ export default function ResearchReviewPage() {
   }, [client]);
   useEffect(() => {
     if (!token) return;
-    const controller = new AbortController(); setData(null); setError('');
+    const controller = new AbortController(); setData(null);
     fetch(`/api/research-review?page=${page}`, { signal: controller.signal, headers: { Authorization: `Bearer ${token}` } }).then(async r => {
       if (r.status === 403) throw new Error('Your account does not have reviewer access.');
       if (!r.ok) throw new Error('Unable to load the review queue.');

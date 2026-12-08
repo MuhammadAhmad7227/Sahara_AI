@@ -3,8 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LogIn, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { BrandLockup } from '@/components/common/BrandMark';
-import { InlineNotice } from '@/components/common/States';
-import { demoCredentials } from '@/services/api/auth';
 import { loginSchema, fieldErrorsFrom, isValidationKey } from '@/services/validation/schemas';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,7 +12,7 @@ import { cn } from '@/utils/cn';
 
 export default function LoginPage() {
   const { t } = useLanguage();
-  useDocumentTitle('Log in', 'Sign in to save drafts, track analyses and keep your preferences.');
+  useDocumentTitle('Log in', 'Sign in to your Sahara AI account.');
 
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -23,7 +21,6 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -33,7 +30,7 @@ export default function LoginPage() {
     e.preventDefault();
     setFormError(null);
 
-    const parsed = loginSchema.safeParse({ email, password, remember });
+    const parsed = loginSchema.safeParse({ email, password, remember: false });
     if (!parsed.success) {
       setErrors(fieldErrorsFrom(parsed.error));
       return;
@@ -41,20 +38,13 @@ export default function LoginPage() {
     setErrors({});
     setSubmitting(true);
     try {
-      await login({ email: parsed.data.email, password: parsed.data.password, remember });
+      await login({ email: parsed.data.email, password: parsed.data.password, remember: false });
       navigate(from, { replace: true });
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const useDemo = (role: 'citizen' | 'admin') => {
-    setEmail(demoCredentials[role].email);
-    setPassword(demoCredentials[role].password);
-    setErrors({});
-    setFormError(null);
   };
 
   return (
@@ -145,15 +135,7 @@ export default function LoginPage() {
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-ink-700">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="size-4 accent-brand-800"
-              />
-              {t('auth.keepSignedIn')}
-            </label>
+            <p className="text-xs text-ink-500">Your session lasts until this browser tab closes. Saved drafts remain on this device.</p>
 
             {formError && (
               <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900" role="alert">
@@ -172,23 +154,6 @@ export default function LoginPage() {
               {t('auth.createOne')}
             </Link>
           </p>
-        </div>
-
-        <div className="mt-4">
-          <InlineNotice tone="info" title={t('auth.demoAccounts')}>
-            <p>{t('auth.demoBody')}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => useDemo('citizen')}>
-                {t('auth.fillCitizen')}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => useDemo('admin')}>
-                {t('auth.fillAdmin')}
-              </Button>
-            </div>
-            <p className="mt-2 font-mono text-[0.6875rem] text-ink-600">
-              citizen@sahara.demo / demo1234 · admin@sahara.demo / demo1234
-            </p>
-          </InlineNotice>
         </div>
 
         <p className="mt-4 flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-ink-500">

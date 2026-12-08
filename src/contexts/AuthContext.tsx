@@ -1,9 +1,7 @@
 /**
  * Authentication state + role-aware guards.
  *
- * This is a demonstration session (see services/api/auth.ts). It exists so that
- * citizen pages, admin pages and role-aware navigation can be shown working.
- * The backend will be the real authority; client guards are a UX convenience.
+ * Client guards are a UX convenience only; authorization belongs on the server.
  */
 import {
   createContext,
@@ -16,6 +14,7 @@ import {
 } from 'react';
 import {
   currentSession,
+  subscribeToSession,
   login as apiLogin,
   logout as apiLogout,
   register as apiRegister,
@@ -29,7 +28,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isAdmin: boolean;
   login: (request: LoginRequest) => Promise<UserProfile>;
-  register: (request: RegisterRequest) => Promise<UserProfile>;
+  register: (request: RegisterRequest) => Promise<UserProfile | null>;
   logout: () => Promise<void>;
   updateProfile: (patch: { name?: string; preferredLanguage?: Language; district?: string | null }) => Promise<UserProfile>;
 }
@@ -41,10 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
-    // Restore a demo session if one is present and not expired.
-    const session = currentSession();
-    setUser(session?.user ?? null);
-    setInitializing(false);
+    let active = true;
+    const unsubscribe = subscribeToSession(session => { if (active) { setUser(session?.user ?? null); setInitializing(false); } });
+    void currentSession().then(session => { if (active) { setUser(session?.user ?? null); setInitializing(false); } }).catch(() => { if (active) setInitializing(false); });
+    return () => { active = false; unsubscribe(); };
   }, []);
 
   const login = useCallback(async (request: LoginRequest) => {
@@ -55,8 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (request: RegisterRequest) => {
     const result = await apiRegister(request);
-    setUser(result.user);
-    return result.user;
+    setUser(result?.user ?? null);
+    return result?.user ?? null;
   }, []);
 
   const logout = useCallback(async () => {
