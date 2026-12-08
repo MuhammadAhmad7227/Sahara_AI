@@ -6,7 +6,7 @@
  *   2. Trust strip     — provenance states, stated plainly
  *   3. How it works    — the six-stage pipeline as a CONNECTED pathway
  *   4. Service universe— categories arranged around the Sahara mark
- *   5. Popular records — real records from the mock API
+ *   5. Published records — retrieved from the research API
  *   6. Capabilities    — what the platform does, and what it refuses to do
  *   7. Coverage        — Punjab-first, honestly scoped
  *   8. Closing CTA
@@ -17,35 +17,23 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
   BookOpenCheck,
-  Building2,
   FileText,
-  Gauge,
   Landmark,
   Languages,
-  MapPin,
   MessagesSquare,
   Mic,
-  Scale,
-  ScrollText,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { LinkButton } from '@/components/common/Button';
-import { VerificationBadge } from '@/components/common/Badge';
-import { CardGridSkeleton, ErrorState } from '@/components/common/States';
+import { PublishedServiceHighlights } from '@/components/services/PublishedServiceHighlights';
 import { Reveal } from '@/components/common/Reveal';
 import { SaharaOrb } from '@/components/brand/SaharaOrb';
-import { ServiceCard } from '@/components/services/ServiceCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTextDirection } from '@/i18n';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { useAsync } from '@/hooks/useAsync';
-import { getPopularServices } from '@/services/api/services';
-import { errorMessage } from '@/services/api/errors';
 import { cn } from '@/utils/cn';
 
 /* -------------------------------------------------------------------------- */
@@ -62,48 +50,39 @@ const pipeline = [
   {
     step: '02',
     title: 'Sahara understands',
-    body: 'The demo looks for words that match a stored service record.',
+    body: 'The assistant is not connected to published research yet.',
     icon: Languages,
   },
   {
     step: '03',
     title: 'Check the record status',
-    body: 'The current catalogue contains demonstration records that have not yet been verified.',
+    body: 'Only records published by a reviewer appear in the catalogue.',
     icon: ShieldCheck,
   },
   {
     step: '04',
     title: 'Sources are retrieved',
-    body: 'The demo shows the recorded publisher and any available source details.',
+    body: 'Published records include available research source claims.',
     icon: BookOpenCheck,
   },
   {
     step: '05',
-    title: 'Read the example answer',
-    body: 'This demo assembles a response from stored fields; it does not call a language model.',
+    title: 'Review the information',
+    body: 'Confirm important details with the responsible official office.',
     icon: Sparkles,
   },
   {
     step: '06',
     title: 'You act',
-    body: 'Read the checklist, prepare a draft, or open the tool that helps you finish the task.',
+    body: 'Use published information as a starting point, and confirm details with the responsible office.',
     icon: FileText,
   },
-];
-
-const serviceUniverse = [
-  { label: 'Identity', detail: 'CNIC · Passport', to: '/services?category=identity', icon: BadgeCheck },
-  { label: 'Travel', detail: 'Passport information', to: '/services?q=passport', icon: MapPin },
-  { label: 'Welfare', detail: 'BISP · Zakat', to: '/welfare', icon: Building2 },
-  { label: 'Utilities', detail: 'Electricity · Gas', to: '/services?category=utilities', icon: Gauge },
-  { label: 'Complaints', detail: 'Draft · Escalate', to: '/complaints', icon: ScrollText },
-  { label: 'Legal', detail: 'FIR · Rights', to: '/legal', icon: Scale },
 ];
 
 const capabilities = [
   {
     title: 'Answers with a visible source',
-    body: 'A matching demo answer shows available source details. Check its status and confirm important information with the official office.',
+    body: 'Published research records include available source claims. Confirm important information with the official office.',
     icon: ShieldCheck,
     tone: 'green' as const,
   },
@@ -115,7 +94,7 @@ const capabilities = [
   },
   {
     title: 'Prepare for the next step',
-    body: 'Document checklists, application drafts and complaint templates that you review and submit yourself.',
+    body: 'Published records can help you prepare questions for the responsible office. Drafting tools are not connected yet.',
     icon: FileText,
     tone: 'green' as const,
   },
@@ -127,12 +106,6 @@ const capabilities = [
   },
 ];
 
-const scope = [
-  { label: 'Punjab', detail: '16 service records across 7 departments', status: 'In review' },
-  { label: 'Federal', detail: 'Passport and NADRA guidance', status: 'In review' },
-  { label: 'Sindh · KP · Balochistan', detail: 'Structure ready, records not yet authored', status: 'Planned' },
-];
-
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -141,10 +114,9 @@ export default function HomePage() {
   const { t, language } = useLanguage();
   useDocumentTitle(
     'Sahara AI — Civic services for Pakistani citizens',
-    'Explore public service demonstration records in English, Urdu or Punjabi. Confirm important information with the relevant official office.',
+    'Explore published research service records. Confirm important information with the relevant official office.',
   );
 
-  const { data: services, loading, error, reload } = useAsync(() => getPopularServices(4), []);
 
   return (
     <>
@@ -225,70 +197,14 @@ export default function HomePage() {
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[0.625rem] font-semibold tracking-wide text-emerald-100">
                     <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse-soft" />
-                    {t('verify.demo')}
+                    Research
                   </span>
                 </div>
 
-                {/* Conversation */}
-                <div className="relative space-y-3 px-4 py-4">
-                  <div className="flex justify-end">
-                    <p className="max-w-[85%] rounded-2xl rounded-ee-md bg-white/12 px-3.5 py-2 text-[0.8125rem] leading-relaxed text-sand-50 ring-1 ring-white/10 backdrop-blur-sm">
-                      <bdi dir={getTextDirection(language)} lang={language}>{t('home.demoQuestion')}</bdi>
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2.5">
-                    <SaharaOrb size={24} className="mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <div className="rounded-2xl rounded-es-md border border-white/10 bg-white/[0.06] px-3.5 py-2.5 backdrop-blur-sm">
-                        <p className="text-[0.8125rem] leading-relaxed text-sand-50">
-                          <bdi dir={getTextDirection(language)} lang={language}>{t('home.demoAnswer')}</bdi>
-                        </p>
-
-                        <ul className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2.5">
-                          {[t('home.demoCnic'), t('home.demoResidence'), t('home.demoPhotos')].map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-center gap-1.5 text-[0.75rem] text-sand-200"
-                            >
-                              <ShieldCheck className="size-3 shrink-0 text-emerald-300" aria-hidden="true" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Provenance — the whole point of the product, made visible. */}
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-brand-950/40 px-2.5 py-1.5">
-                        <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-sand-200">
-                          {t('home.source')}
-                        </span>
-                        <span className="text-[0.6875rem] font-medium text-sand-100">
-                          District Administration (Punjab)
-                        </span>
-                        <span className="ms-auto inline-flex items-center gap-1 rounded bg-amber-400/15 px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-amber-200">
-                          <ShieldAlert className="size-2.5" aria-hidden="true" />
-                          {t('verify.pending')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Composer */}
-                <div className="relative border-t border-white/10 px-3 py-3">
-                  <Link to="/assistant" className="flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.08] py-1 pe-1 ps-3 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <Mic className="size-3.5 shrink-0 text-sand-300/70" aria-hidden="true" />
-                    <span className="flex-1 truncate text-[0.75rem] text-sand-200/60">
-                      {t('home.demoAsk')}
-                    </span>
-                    <span className="rounded-lg bg-accent-500 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-brand-950">
-                      {t('home.demoPrompt')}
-                    </span>
-                  </Link>
-                  <p className="mt-2 text-center text-xs leading-relaxed text-sand-200/90">
-                    {t('home.demoNotice')}
-                  </p>
+                <div className="relative space-y-3 px-4 py-6 text-sand-50">
+                  <p className="font-semibold">Service information</p>
+                  <p className="text-sm leading-relaxed">Browse research records published by a reviewer. Other data-based tools are not connected yet.</p>
+                  <Link to="/services" className="inline-block underline">Browse published services</Link>
                 </div>
               </div>
 
@@ -310,17 +226,8 @@ export default function HomePage() {
       {/* ================================================================== */}
       {/* 2 · Trust strip                                                    */}
       {/* ================================================================== */}
-      <section className="border-y border-brand-900/[0.07] bg-paper/70" aria-label="Verification states">
-        <div className="container-page flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
-            {t('home.verificationStates')}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <VerificationBadge status="verified" />
-            <VerificationBadge status="pending_verification" />
-            <VerificationBadge status="demo" />
-          </div>
-        </div>
+      <section className="border-y border-brand-900/[0.07] bg-paper/70">
+        <p className="container-page py-4 text-sm text-ink-600">Publication is not a guarantee of accuracy. Confirm important details with the responsible official office.</p>
       </section>
 
       {/* A short, task-focused starting point for first-time visitors. */}
@@ -366,7 +273,7 @@ export default function HomePage() {
               <span className="display-serif italic text-brand-800">With clear limits.</span>
             </h2>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-600">
-              This frontend demonstration searches sample records and assembles a response. The records are not yet verified; confirm important details with the relevant official office.
+              The assistant is not yet connected to published research. Browse published services and confirm important information with the responsible official office.
             </p>
           </Reveal>
 
@@ -394,152 +301,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ================================================================== */}
-      {/* 4 · Service universe                                               */}
-      {/* ================================================================== */}
-      <section
-        className="relative overflow-hidden border-y border-brand-900/[0.07] bg-white"
-        aria-labelledby="service-universe"
-      >
-        <div className="pointer-events-none absolute inset-0 grain" aria-hidden="true" />
-        <div className="container-page relative py-14 sm:py-20">
-          <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-16">
-            <Reveal>
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
-                Service universe
-              </p>
-              <h2
-                id="service-universe"
-                className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-950 sm:text-[2rem]"
-              >
-                One place for the errands
-                <br />
-                <span className="display-serif italic text-brand-800">that take three offices.</span>
-              </h2>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-600">
-                Identity papers, utility complaints, welfare schemes and legal basics — organised by what
-                you are trying to do, not by which department owns it.
-              </p>
-              <LinkButton to="/services" variant="outline" className="mt-6" trailingIcon={<ArrowRight className="size-4 dir-arrow" aria-hidden="true" />}>
-                Browse all 16 records
-              </LinkButton>
-            </Reveal>
-
-            {/* Orbital map on lg+, clean grid below. */}
-            <Reveal delay={120}>
-              <div className="relative mx-auto hidden aspect-square w-full max-w-[26rem] lg:block">
-                {/* Orbit rings */}
-                <span className="absolute inset-[9%] rounded-full border border-dashed border-brand-900/15" aria-hidden="true" />
-                <span className="absolute inset-[22%] rounded-full border border-brand-900/10" aria-hidden="true" />
-
-                {/* Centre */}
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                  <SaharaOrb size={112} />
-                </div>
-
-                {serviceUniverse.map((item, index) => {
-                  const angle = (index / serviceUniverse.length) * Math.PI * 2 - Math.PI / 2;
-                  const radius = 41; // % of container
-                  const x = 50 + Math.cos(angle) * radius;
-                  const y = 50 + Math.sin(angle) * radius;
-                  return (
-                    <Link
-                      key={item.label}
-                      to={item.to}
-                      style={{ left: `${x}%`, top: `${y}%` }}
-                      className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border border-brand-900/10 bg-paper px-3 py-2 text-center shadow-2 shadow-bevel transition-[transform,box-shadow] duration-300 hover:scale-[1.04] hover:shadow-3 focus-visible:scale-[1.04]"
-                    >
-                      <item.icon className="mx-auto size-3.5 text-brand-700" aria-hidden="true" />
-                      <span className="mt-1 block text-[0.75rem] font-semibold leading-none text-ink-900">
-                        {item.label}
-                      </span>
-                      <span className="mt-0.5 block whitespace-nowrap text-[0.625rem] text-ink-500">
-                        {item.detail}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Mobile: 2-col grid, no orbits. */}
-              <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:hidden">
-                {serviceUniverse.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      to={item.to}
-                      className="flex h-full flex-col rounded-xl border border-brand-900/10 bg-paper p-3 shadow-1 shadow-bevel transition-shadow hover:shadow-2"
-                    >
-                      <item.icon className="size-4 text-brand-700" aria-hidden="true" />
-                      <span className="mt-2 text-[0.8125rem] font-semibold text-ink-950">{item.label}</span>
-                      <span className="mt-0.5 text-[0.6875rem] leading-snug text-ink-500">{item.detail}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================== */}
-      {/* 5 · Popular records                                                */}
-      {/* ================================================================== */}
-      <section className="container-page py-14 sm:py-20" aria-labelledby="popular-services">
-        <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
-              {t('home.popularServices')}
-            </p>
-            <h2 id="popular-services" className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-950">
-              {t('home.popularServices')}
-            </h2>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-600">
-              Each record lists documents, steps and its source — or says plainly that a detail is not yet
-              verified.
-            </p>
-          </div>
-          <LinkButton to="/services" variant="ghost" size="sm" trailingIcon={<ArrowRight className="size-4 dir-arrow" aria-hidden="true" />}>
-            All services
-          </LinkButton>
-        </Reveal>
-
-        {loading && <CardGridSkeleton count={4} />}
-        {!loading && error && (
-          <ErrorState title="Unable to load services" message={errorMessage(error)} onRetry={reload} />
-        )}
-        {!loading && !error && services && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
-            ))}
-          </div>
-        )}
-
-        {/* Secondary tools — deliberately quieter than the records above. */}
-        <Reveal className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { to: '/applications', label: 'Generate an application', icon: FileText },
-            { to: '/readiness', label: 'Check my documents', icon: Gauge },
-            { to: '/scam-detector', label: 'Check a suspicious message', icon: ShieldAlert },
-            { to: '/complaints', label: 'Draft a complaint', icon: MessagesSquare },
-          ].map((tool) => (
-            <Link
-              key={tool.to}
-              to={tool.to}
-              className="group flex items-center gap-2.5 rounded-xl border border-brand-900/[0.07] bg-paper/70 px-3 py-2.5 shadow-1 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-900/15 hover:shadow-2"
-            >
-              <span className="grid size-8 place-items-center rounded-lg bg-sand-100 text-brand-800 ring-1 ring-brand-900/[0.06]">
-                <tool.icon className="size-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1 text-[0.8125rem] font-medium text-ink-800">{tool.label}</span>
-              <ArrowUpRight
-                className="size-3.5 shrink-0 text-ink-400 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:text-brand-700"
-                aria-hidden="true"
-              />
-            </Link>
-          ))}
-        </Reveal>
-      </section>
+      <PublishedServiceHighlights />
 
       {/* ================================================================== */}
       {/* 6 · Capabilities                                                   */}
@@ -605,53 +367,6 @@ export default function HomePage() {
       </section>
 
       {/* ================================================================== */}
-      {/* 7 · Coverage                                                       */}
-      {/* ================================================================== */}
-      <section className="container-page py-14 sm:py-20" aria-labelledby="coverage">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-14">
-          <Reveal>
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
-              Coverage
-            </p>
-            <h2 id="coverage" className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-950 sm:text-[2rem]">
-              Punjab first.
-              <br />
-              <span className="display-serif italic text-brand-800">Built to extend.</span>
-            </h2>
-            <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-600">
-              The knowledge base is authored province by province, because the procedure, the fee and the
-              office differ between them. Publishing a Punjab record and a Sindh record as if they were the
-              same would be exactly the kind of error this project exists to prevent.
-            </p>
-          </Reveal>
-
-          <Reveal delay={100}>
-            <ul className="divide-y divide-brand-900/[0.07] overflow-hidden rounded-2xl border border-brand-900/[0.07] bg-paper shadow-2 shadow-bevel">
-              {scope.map((row) => (
-                <li key={row.label} className="flex items-center gap-3 px-4 py-3.5">
-                  <Landmark className="size-4 shrink-0 text-brand-700" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[0.875rem] font-semibold text-ink-950">{row.label}</p>
-                    <p className="mt-0.5 text-[0.75rem] text-ink-500">{row.detail}</p>
-                  </div>
-                  <span
-                    className={cn(
-                      'shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide ring-1 ring-inset',
-                      row.status === 'In review'
-                        ? 'bg-amber-50 text-amber-800 ring-amber-200'
-                        : 'bg-ink-100 text-ink-600 ring-ink-200',
-                    )}
-                  >
-                    {row.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ================================================================== */}
       {/* 8 · Closing CTA                                                    */}
       {/* ================================================================== */}
       <section className="container-page pb-14 sm:pb-20">
@@ -676,7 +391,7 @@ export default function HomePage() {
                 <span className="display-serif italic text-sand-200">In your own language.</span>
               </h2>
               <p className="mt-3 text-[0.875rem] leading-relaxed text-brand-100/85">
-                Explore an example answer from the demo catalogue, or see when no matching record is available. Confirm important details with the relevant office.
+                The assistant is not connected to published research yet. Browse published services and confirm important details with the relevant office.
               </p>
             </div>
 

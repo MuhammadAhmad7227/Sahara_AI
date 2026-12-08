@@ -116,11 +116,10 @@ describe('Brand and honesty', () => {
     expect(brand).toMatch(/not.*government|independent/i);
   });
 
-  it('labels the demo conversation on the homepage', () => {
+  it('does not display a demo conversation on the homepage', () => {
     const home = files.find((f) => f.path === 'pages/public/HomePage.tsx')?.code ?? '';
-    expect(home).toContain("t('home.demoNotice')");
-    const english = files.find((f) => f.path === 'i18n/en.ts')?.code ?? '';
-    expect(english).toMatch(/'home\.demoNotice': 'Demonstration conversation/);
+    expect(home).not.toContain("t('home.demoAnswer')");
+    expect(home).toContain('Browse published services');
   });
 });
 

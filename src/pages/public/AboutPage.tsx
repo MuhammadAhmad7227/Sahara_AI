@@ -27,17 +27,17 @@ const pipeline = [
   },
   {
     title: 'The reviewer-maintained knowledge base is searched',
-    body: 'Sahara AI retrieves reviewed service records: required documents, ordered steps, verified fees where confirmed, and the official source for each.',
+    body: 'The public catalogue displays research records published by an authorized reviewer. Source claims and details still need confirmation with the responsible office.',
     icon: Database,
   },
   {
     title: 'The AI explains, it does not invent',
-    body: 'A language model explains the retrieved record in your language. It is instructed not to introduce facts absent from the record.',
+    body: 'The text assistant is not yet connected to published research. It does not currently provide answers.',
     icon: Sparkles,
   },
   {
     title: 'The source and date are shown',
-    body: 'Every answer carries the publisher, the source title and the date it was last checked. If nothing reliable is found, the assistant says so.',
+    body: 'Published records may include research source claims and links. Availability varies, and publication does not guarantee accuracy.',
     icon: BadgeCheck,
   },
 ];
@@ -48,7 +48,7 @@ const guardrails = [
   { title: 'Review, not certification', body: 'The document analyzer extracts text and flags items for review. It does not certify a document as genuine.', icon: BookOpenCheck },
   { title: 'Matching, not eligibility', body: 'The welfare assistant shows programmes whose stored criteria may match. The programme authority decides.', icon: RefreshCw },
   { title: 'No private records', body: 'Sahara AI does not access government databases, does not track application status, and does not query your records.', icon: Lock },
-  { title: 'Three languages, one system', body: 'Urdu, Punjabi and English share one interface and one knowledge base. Urdu and Punjabi are laid out right-to-left.', icon: Languages },
+  { title: 'Three languages, one system', body: 'The interface offers English, Urdu and Shahmukhi Punjabi. Text direction follows the script while navigation and controls keep their order.', icon: Languages },
 ];
 
 /**

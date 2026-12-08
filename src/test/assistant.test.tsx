@@ -38,21 +38,12 @@ describe('Assistant API (grounding behaviour)', () => {
 });
 
 describe('Assistant page', () => {
-  it('submits a suggested question and renders the answer with its source block', async () => {
+  it('does not return sample answers before the assistant is connected', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AssistantPage />, { route: '/assistant' });
-
-    const suggestion = await screen.findByRole('button', { name: /Mujhe domicile banwana hai/i });
-    await user.click(suggestion);
-
-    // The user's turn is echoed immediately.
-    expect(await screen.findByText(/Mujhe domicile banwana hai/i)).toBeInTheDocument();
-
-    // The answer and its provenance arrive after the mock latency.
-    expect(await screen.findByText(/Source information used/i, {}, { timeout: 4000 })).toBeInTheDocument();
-    expect(screen.getByText(/Sahara explanation/i)).toBeInTheDocument();
-    // A demo record must never be mistaken for a reviewed official source.
-    expect(screen.getByText(/unverified demonstration record, not official advice/i)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Mujhe domicile banwana hai/i }));
+    expect(await screen.findByText(/The assistant is not connected to published research yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/Source information used/i)).not.toBeInTheDocument();
   });
 
   it('renders an error state with a retry action and keeps other tools available', async () => {
