@@ -24,6 +24,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, lazy: async () => ({ Component: (await import('@/pages/public/HomePage')).default }) },
       { path: 'services', lazy: async () => ({ Component: (await import('@/pages/public/ServiceCataloguePage')).default }) },
+      { path: 'research-services', lazy: async () => ({ Component: (await import('@/pages/public/ResearchServicesPage')).default }) },
+      { path: 'research-review', lazy: async () => ({ Component: (await import('@/pages/public/ResearchReviewPage')).default }) },
       { path: 'services/:slug', lazy: async () => ({ Component: (await import('@/pages/public/ServiceDetailPage')).default }) },
       { path: 'assistant', lazy: async () => ({ Component: (await import('@/pages/public/AssistantPage')).default }) },
       { path: 'applications', lazy: async () => ({ Component: (await import('@/pages/public/ApplicationGeneratorPage')).default }) },
