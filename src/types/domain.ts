@@ -158,6 +158,9 @@ export interface AssistantAnswer {
   retrievedRecordCount: number;
   /** Always true for the current implementation — surfaced in the UI. */
   generatedBy: 'mock-demo' | 'api';
+  webCitations?: Array<{ url: string; title: string; start: number; end: number }>;
+  webSearched?: boolean;
+  researchRecords?: Array<{ id: string; name: string }>;
   disclaimer?: string;
   createdAt: string;
 }

@@ -190,7 +190,7 @@ export const en = {
   'assistant.subtitle': 'Answers only from reviewed records',
   'assistant.checking': 'Checking reviewed records…',
   'assistant.greeting': 'What would you like to know?',
-  'assistant.intro': 'Ask about a public service or document. This demonstration uses unverified sample records. Confirm important details with the official office.',
+  'assistant.intro': 'Ask a question after signing in. AI and source claims may be wrong; confirm important details with the responsible office.',
   'assistant.tryThese': 'Try one of these',
   'assistant.noRecordInline': 'No matching demonstration record was found.',
   'assistant.checkingRecords': 'Searching demonstration records…',

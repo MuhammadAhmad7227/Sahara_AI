@@ -194,7 +194,7 @@ export const pa: Partial<Record<keyof Dictionary, string>> = {
   'assistant.subtitle': 'جواب صرف جانچے گئے ریکارڈاں توں',
   'assistant.checking': 'جانچے گئے ریکارڈ ویکھے جا رہے نیں…',
   'assistant.greeting': 'تُسی کی جاننا چاہو گے؟',
-  'assistant.intro': 'سرکاری خدمت یا دستاویز بارے پچھو۔ ایہ مظاہرہ غیر تصدیق شدہ نمونہ ریکارڈ استعمال کردا اے۔ اہم تفصیلاں سرکاری دفتر توں تصدیق کرو۔',
+  'assistant.intro': 'لاگ اِن توں بعد سوال پچھو۔ AI تے ماخذ دے دعوے غلط ہو سکدے نیں؛ اہم تفصیلاں دی متعلقہ دفتر توں تصدیق کرو۔',
   'assistant.tryThese': 'اینا وچوں کجھ پچھو',
   'assistant.noRecordInline': 'کوئی متعلقہ نمونہ ریکارڈ نئیں لبھیا۔',
   'assistant.checkingRecords': 'نمونہ ریکارڈ لبھے جا رہے نیں…',

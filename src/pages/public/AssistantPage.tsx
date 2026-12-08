@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowUp,
   Info,
@@ -9,16 +9,16 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
-import { useToast } from '@/components/common/Feedback';
 import { AssistantMessage, TypingIndicator, UserMessage } from '@/components/assistant/ChatMessage';
 import { SaharaOrb } from '@/components/brand/SaharaOrb';
 import { Drawer } from '@/components/ui/Drawer';
 import { AssistantGuide } from '@/components/assistant/AssistantGuide';
 import { LiveVoice } from '@/components/assistant/LiveVoice';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { languageMeta } from '@/i18n';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { sendAssistantFeedback, supportedLanguages } from '@/services/api/assistant';
+import { supportedLanguages } from '@/services/api/assistant';
 import { errorMessage } from '@/services/api/errors';
 import { askAssistant } from '@/services/api/publishedAssistant';
 import { cn } from '@/utils/cn';
@@ -45,7 +45,10 @@ const SESSION_KEY = 'sahara.assistant.thread';
 
 export default function AssistantPage() {
   const { language, setLanguage, t, speechLocale, textDir } = useLanguage();
-  const { toast } = useToast();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   const [params, setParams] = useSearchParams();
   const [answerLanguage, setAnswerLanguage] = useState<Language>(language);
 
@@ -57,8 +60,8 @@ export default function AssistantPage() {
   const [input, setInput] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pending, setPending] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [feedbackFor, setFeedbackFor] = useState<Record<string, boolean>>({});
   /**
    * "Read answers aloud" — an opt-in for continuous use. It is a convenience on
    * top of the per-answer Listen button, and it goes through the same engine so
@@ -73,13 +76,7 @@ export default function AssistantPage() {
 
   useDocumentTitle(t('assistant.pageTitle'), t('assistant.pageDesc'));
 
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(turns.slice(-20)));
-    } catch {
-      /* quota — non fatal */
-    }
-  }, [turns]);
+  useEffect(() => { setTurns([]); setStreamingText(''); setError(null); }, [userId]);
 
   const ask = useCallback(
     async (question: string) => {
@@ -90,10 +87,12 @@ export default function AssistantPage() {
       setError(null);
       setInput('');
       setPending(true);
+      setStreamingText('');
       setTurns((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: trimmed }]);
 
       try {
-        const answer = await askAssistant({ question: trimmed, language: answerLanguage });
+        const answer = await askAssistant({ question: trimmed, language: answerLanguage, history: turns.slice(-10).map(turn => ({ role: turn.role, text: turn.text.slice(0, 3000) })), onProgress: text => { if (userIdRef.current === userId) setStreamingText(text); } });
+        if (userIdRef.current !== userId) return;
         setTurns((prev) => [
           ...prev,
           { id: answer.id, role: 'assistant', text: answer.answer, answer },
@@ -103,13 +102,14 @@ export default function AssistantPage() {
         if (autoRead && tts.hasVoiceFor(answer.language)) tts.speak(answer.answer, answer.language);
 
       } catch (err) {
-        setError(errorMessage(err));
+        if (userIdRef.current === userId) setError(errorMessage(err));
       } finally {
         setPending(false);
+        setStreamingText('');
         requestAnimationFrame(() => inputRef.current?.focus());
       }
     },
-    [answerLanguage, pending, setParams, autoRead, tts],
+    [answerLanguage, pending, setParams, autoRead, tts, turns, userId],
   );
 
   // Handle ?q= deep links from service cards (asked once).
@@ -135,15 +135,6 @@ export default function AssistantPage() {
     onResult: (transcript) => setInput((current) => `${current} ${transcript}`.trim()),
   });
 
-  const handleFeedback = async (messageId: string, helpful: boolean) => {
-    setFeedbackFor((prev) => ({ ...prev, [messageId]: true }));
-    try {
-      await sendAssistantFeedback({ messageId, helpful });
-    } catch {
-      toast('Feedback could not be recorded. Nothing was lost on your device.', 'warning');
-    }
-  };
-
   const clearConversation = () => {
     setTurns([]);
     setError(null);
@@ -157,7 +148,7 @@ export default function AssistantPage() {
 
   return (
     <div className="container-page py-5 sm:py-8">
-      <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink-900">The text assistant is not connected to published research yet. It will not provide sample answers. The voice feature is a separate private preview.</p><div className="mb-4"><LiveVoice /></div>
+      <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink-900">Sign in to use the assistant. Your question and recent conversation are sent to the AI provider; searches may be sent to its web-search service. Do not share secrets. The voice feature is a separate private preview. <Link className="font-semibold underline" to="/login">Log in</Link></p><div className="mb-4"><LiveVoice /></div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-6">
         {/* Chat column */}
         <div className="flex min-h-[calc(100dvh-12rem)] flex-col overflow-hidden rounded-2xl border border-brand-900/[0.07] bg-paper shadow-2 shadow-bevel">
@@ -169,7 +160,7 @@ export default function AssistantPage() {
                 <h1 className="text-sm font-semibold tracking-tight text-ink-950">Sahara AI assistant</h1>
                 <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-ink-500">
                   <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-soft" aria-hidden="true" />
-                  {pending ? t('assistant.checkingRecords') : 'Not connected to published research'}
+                  {pending ? t('assistant.checkingRecords') : 'Sign-in and usage limits required'}
                 </p>
               </div>
             </div>
@@ -265,13 +256,12 @@ export default function AssistantPage() {
                   role="assistant"
                   text={turn.text}
                   answer={turn.answer}
-                  onFeedback={(helpful) => void handleFeedback(turn.id, helpful)}
-                  feedbackGiven={Boolean(feedbackFor[turn.id])}
                 />
               ),
             )}
 
-            {pending && <TypingIndicator />}
+            {pending && streamingText && <div className="rounded-xl border border-ink-200 bg-white p-4 text-sm whitespace-pre-wrap break-words" role="status"><bdi dir="auto">{streamingText}</bdi></div>}
+            {pending && !streamingText && <TypingIndicator />}
 
             {error && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">
@@ -290,7 +280,7 @@ export default function AssistantPage() {
                   </Button>
                 </div>
                 <p className="mt-2 text-[0.6875rem] text-red-800/80">
-                  Browsing services, checklists and helplines keep working without the assistant.
+                  Published research services remain available without the assistant.
                 </p>
               </div>
             )}

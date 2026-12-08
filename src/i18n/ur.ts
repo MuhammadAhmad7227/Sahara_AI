@@ -195,7 +195,7 @@ export const ur: Partial<Record<keyof Dictionary, string>> = {
   'assistant.subtitle': 'جواب صرف جانچے گئے ریکارڈز سے',
   'assistant.checking': 'جانچے گئے ریکارڈز دیکھے جا رہے ہیں…',
   'assistant.greeting': 'آپ کیا جاننا چاہیں گے؟',
-  'assistant.intro': 'سرکاری خدمت یا دستاویز کے بارے میں پوچھیں۔ یہ مظاہرہ غیر تصدیق شدہ نمونہ ریکارڈ استعمال کرتا ہے۔ اہم تفصیلات سرکاری دفتر سے تصدیق کریں۔',
+  'assistant.intro': 'لاگ اِن کے بعد سوال پوچھیں۔ AI اور ماخذ کے دعوے غلط ہو سکتے ہیں؛ اہم تفصیلات متعلقہ دفتر سے تصدیق کریں۔',
   'assistant.tryThese': 'ان میں سے کچھ پوچھیں',
   'assistant.noRecordInline': 'کوئی متعلقہ نمونہ ریکارڈ نہیں ملا۔',
   'assistant.checkingRecords': 'نمونہ ریکارڈ تلاش کیے جا رہے ہیں…',

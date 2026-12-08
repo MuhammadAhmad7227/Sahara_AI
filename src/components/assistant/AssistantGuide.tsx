@@ -34,8 +34,7 @@ export function AssistantGuide({
     <div className="space-y-3">
       <InlineNotice tone="info" title="How to read an answer">
         <p>
-          Answers are assembled from demonstration records, which are not yet verified. The source information
-          block shows any recorded publisher and date. Confirm important details with the official office.
+          Answers can use AI knowledge, published research and web search. Source claims and AI answers may be wrong; confirm important details with the responsible official office.
         </p>
       </InlineNotice>
 
@@ -74,8 +73,9 @@ export function AssistantGuide({
             {[
               ['Intent', lastAnswer.intent.replace(/_/g, ' ')],
               ['Records retrieved', String(lastAnswer.retrievedRecordCount)],
-              ['Sources cited', String(lastAnswer.sources.length)],
-              ['Engine', 'Demo retrieval'],
+              ['Web citations', String(lastAnswer.webCitations?.length ?? 0)],
+              ['Web searched', lastAnswer.webSearched ? 'Yes' : 'No'],
+              ['Engine', lastAnswer.generatedBy === 'api' ? 'AI service' : 'Demo'],
             ].map(([dt, dd]) => (
               <div key={dt} className="flex justify-between gap-2">
                 <dt className="text-ink-500">{dt}</dt>
@@ -84,8 +84,7 @@ export function AssistantGuide({
             ))}
           </dl>
           <p className="mt-2 border-t border-ink-100 pt-2 text-[0.6875rem] leading-relaxed text-ink-500">
-            The language-model call is produced by the backend once the Gemini integration is connected. This build
-            assembles the answer directly from the stored record.
+            A search is reported only when the provider confirms one was performed.
           </p>
         </section>
       )}
@@ -103,8 +102,7 @@ export function AssistantGuide({
       <section className="rounded-xl border border-brand-900/[0.07] bg-paper p-4 text-xs leading-relaxed text-ink-600 shadow-1">
         <p className="flex items-start gap-1.5">
           <Info className="mt-0.5 size-3.5 shrink-0 text-ink-400" aria-hidden="true" />
-          Conversations are kept in this browser tab only (session storage). Clearing the conversation removes
-          them.
+          Recent messages are held in this page and sent to the AI provider for context. Clearing the conversation removes them from this page.
         </p>
         {onClear && (
           <Button

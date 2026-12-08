@@ -34,7 +34,19 @@ interface ChatMessageProps {
 }
 
 /** Minimal inline formatter: **bold**, newlines, and • bullets — no HTML injection. */
-function FormattedText({ text, language }: { text: string; language: Language }) {
+function FormattedText({ text, language, citations }: { text: string; language: Language; citations?: AssistantAnswer['webCitations'] }) {
+  const safe = (citations ?? []).filter(c => {
+    try { const u = new URL(c.url); return ['http:', 'https:'].includes(u.protocol) && !u.username && !u.password && Number.isInteger(c.start) && Number.isInteger(c.end) && c.start >= 0 && c.end > c.start && c.end <= text.length; } catch { return false; }
+  }).sort((a, b) => a.start - b.start);
+  if (safe.length) {
+    let cursor = 0;
+    const content = safe.flatMap((citation, index) => {
+      if (citation.start < cursor) return [];
+      const before = text.slice(cursor, citation.start); const cited = text.slice(citation.start, citation.end); cursor = citation.end;
+      return [<span key={`text-${index}`}>{before}</span>, <a key={`citation-${index}`} href={citation.url} target="_blank" rel="noopener noreferrer" title={citation.title} className="font-semibold text-brand-800 underline">{cited}</a>];
+    });
+    return <p className="whitespace-pre-wrap text-sm leading-relaxed"><bdi dir={getTextDirection(language)} lang={language}>{content}{text.slice(cursor)}</bdi></p>;
+  }
   const blocks = text.split('\n');
   return (
     <div className="space-y-1.5 text-sm leading-relaxed">
@@ -94,11 +106,11 @@ export function AssistantMessage({ text, answer, onFeedback, feedbackGiven }: Ch
         <div className="rounded-2xl rounded-es-md border border-ink-200 bg-white px-3.5 py-3 shadow-card">
           <p className="mb-2 flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink-400">
             <span className="size-1.5 rounded-full bg-brand-500" aria-hidden="true" />
-            {t('assistant.aiExplanation')} · {t('assistant.demoRetrieval')}
+            {t('assistant.aiExplanation')}{answer?.generatedBy === 'mock-demo' ? ` · ${t('assistant.demoRetrieval')}` : ''}
           </p>
 
           <div className="text-ink-700">
-            <FormattedText text={text} language={answer?.language ?? language} />
+            <FormattedText text={text} language={answer?.language ?? language} citations={answer?.webCitations} />
           </div>
 
           {answer?.noReliableRecord && (
@@ -153,6 +165,15 @@ export function AssistantMessage({ text, answer, onFeedback, feedbackGiven }: Ch
               </ul>
             </div>
           )}
+
+          {answer?.researchRecords && answer.researchRecords.length > 0 && <div className="mt-3 rounded-lg border border-ink-200 bg-cream p-3 text-xs text-ink-700">
+            <p>Published research records supplied to the assistant (not independently verified):</p>
+            <ul className="mt-2 space-y-1">{answer.researchRecords.map(record => <li key={record.id}><Link className="text-brand-800 underline" to="/services">{record.name || record.id}</Link></li>)}</ul>
+          </div>}
+          {answer?.generatedBy === 'api' && <div className="mt-3 rounded-lg border border-ink-200 bg-cream p-3 text-xs text-ink-700">
+            <p>{answer.webSearched ? 'Web search was used.' : 'No web search was reported for this answer.'}</p>
+            {answer.webCitations && answer.webCitations.length > 0 && <ul className="mt-2 space-y-1">{answer.webCitations.map((citation) => <li key={citation.url}><a className="break-all font-medium text-brand-800 underline" href={citation.url} target="_blank" rel="noopener noreferrer">{citation.title || citation.url}</a></li>)}</ul>}
+          </div>}
 
           {answer?.disclaimer && (
             <p className="mt-2.5 border-t border-ink-100 pt-2 text-[0.6875rem] leading-relaxed text-ink-500">

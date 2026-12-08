@@ -83,3 +83,11 @@ Supabase, not persisted by the application. Password reset is disabled until a
 complete recovery flow and mail delivery are configured. Other dashboard data
 such as drafts and saved services remains local or demo data, not synced by
 signing in. Confirm Supabase email quotas and abuse controls before public launch.
+
+### Text assistant setup (not automatically enabled)
+
+The server endpoint `api/assistant.js` authenticates each caller with Supabase Auth, reserves a daily user and global request allowance through `claim_assistant_request`, and fails closed if configuration or the usage function is absent. Only published records are retrieved. The provider can choose whether to call OpenAI's web search. Client conversation context is sent to OpenAI; it is not stored in the usage table.
+
+Before deploying/enabling: review and apply `migrations/202612080001_assistant_usage.sql` in the intended Supabase project. Configure `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ASSISTANT_DAILY_USER_LIMIT` (1–100) and `ASSISTANT_DAILY_GLOBAL_LIMIT` (1–10000) as server-only Vercel variables. `OPENAI_CHAT_MODEL` defaults to `gpt-4.1-mini`, and the OpenAI project must have access to that model and its web-search tool. Do not use `VITE_` for these secrets. Keep the existing public `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for login.
+
+Limits count requests by UTC day, including requests that subsequently fail, and are shared across serverless instances. Fixed limits also allow at most two requests per user and ten across the project per UTC minute. They do not guarantee a monetary spend ceiling: one request may involve several model/search calls. Configure provider-side spending limits and alerts, review privacy and abuse protection, and test a real signed-in account plus a real web search before release. Retain an operational plan for pruning old usage counts. No prompt or response is stored in that table.

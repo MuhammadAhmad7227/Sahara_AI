@@ -38,11 +38,11 @@ describe('Assistant API (grounding behaviour)', () => {
 });
 
 describe('Assistant page', () => {
-  it('does not return sample answers before the assistant is connected', async () => {
+  it('requires sign-in before making an assistant request', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AssistantPage />, { route: '/assistant' });
     await user.click(await screen.findByRole('button', { name: /Mujhe domicile banwana hai/i }));
-    expect(await screen.findByText(/The assistant is not connected to published research yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/Please log in to use the assistant/)).toBeInTheDocument();
     expect(screen.queryByText(/Source information used/i)).not.toBeInTheDocument();
   });
 
