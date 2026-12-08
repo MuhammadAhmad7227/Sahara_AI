@@ -18,8 +18,8 @@ export default function ResearchServicesPage() {
     }).then(setData).catch(e => { if (e.name !== 'AbortError') setError('Could not load published research services. Please try again later.'); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [page]);
-  return <main className="container-page py-8 space-y-5">
-    <Link className="text-brand-800 underline" to="/services">Back to demo catalogue</Link>
+  return <div className="container-page py-8 space-y-5">
+    <Link className="text-brand-800 underline" to="/">Back to home</Link>
     <h1 className="text-3xl font-semibold">Published research services</h1>
     <p className="text-ink-600">Only records published by an authorized reviewer appear here. Source claims are attributed to the research and are not a guarantee; confirm details with the responsible office before acting.</p>
     {loading && <p role="status">Loading services…</p>}{error && <p role="alert">{error}</p>}
@@ -29,5 +29,5 @@ export default function ResearchServicesPage() {
       <details><summary className="cursor-pointer font-medium">Details and source claims</summary><dl className="mt-3 space-y-3">{Object.entries({Category:s.category, Documents:s.documents, Steps:s.steps, Fee:s.fee, 'Processing time':s.processingTime, 'Source verification claim':s.sourceVerificationNotes, 'Reviewed at':s.reviewedAt}).map(([label,value]) => <div key={label}><dt className="font-semibold">{label}</dt><dd className="whitespace-pre-wrap">{value || 'Not recorded'}</dd></div>)}</dl></details>
     </article>)}
     {data && data.total > data.pageSize && <nav aria-label="Research service pages" className="flex gap-3 items-center"><button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="underline disabled:opacity-40">Previous</button><span>Page {page} of {Math.ceil(data.total / data.pageSize)}</span><button disabled={page * data.pageSize >= data.total} onClick={() => setPage(p => p + 1)} className="underline disabled:opacity-40">Next</button></nav>}
-  </main>;
+  </div>;
 }

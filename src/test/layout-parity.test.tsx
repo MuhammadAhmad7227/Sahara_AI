@@ -140,8 +140,7 @@ describe('Home page renders the same structure in every language', () => {
       const links = within(section!).getAllByRole('link');
       expect(links.map((link) => link.getAttribute('href'))).toEqual(['/assistant', '/services', '/applications']);
       expect(section).toHaveTextContent(dictionaries[language]['home.startHeading']!);
-      const demoPrompt = within(container).getByText(dictionaries[language]['home.demoAsk']!);
-      expect(demoPrompt.closest('a')).toHaveAttribute('href', '/assistant');
+      expect(within(container).getByText('Browse published services').closest('a')).toHaveAttribute('href', '/services');
       expect(document.documentElement.dir).toBe('ltr');
       unmount();
     }

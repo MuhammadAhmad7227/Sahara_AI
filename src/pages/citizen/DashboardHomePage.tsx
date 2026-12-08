@@ -13,7 +13,6 @@ import { LinkButton } from '@/components/common/Button';
 import { SectionCard } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/States';
 import { useAsync } from '@/hooks/useAsync';
-import { useSavedServices } from '@/hooks/useSavedServices';
 import { useAuth } from '@/contexts/AuthContext';
 import { listDrafts } from '@/services/api/applications';
 import { formatDate } from '@/utils/cn';
@@ -28,7 +27,6 @@ const quickActions = [
 export default function DashboardHomePage() {
   const { user } = useAuth();
   const drafts = useAsync(() => listDrafts(), []);
-  const { saved } = useSavedServices();
 
   const recentDrafts = drafts.data?.slice(0, 3) ?? [];
 
@@ -102,8 +100,8 @@ export default function DashboardHomePage() {
             <p className="text-xs font-medium uppercase tracking-wide text-ink-500">Saved services</p>
             <Bookmark className="size-4 text-ink-400" aria-hidden="true" />
           </div>
-          <p className="mt-1 text-2xl font-semibold tabular text-ink-900">{saved.length}</p>
-          <p className="text-xs text-ink-500">Bookmarked service records</p>
+          <p className="mt-1 text-2xl font-semibold tabular text-ink-900">'—'</p>
+          <p className="text-xs text-ink-500">Previous sample bookmarks are unavailable</p>
         </Link>
         <Link to="/dashboard/history" className="rounded-xl border border-brand-900/[0.07] bg-paper shadow-1 p-4 shadow-card hover:border-brand-300">
           <div className="flex items-center justify-between">
@@ -157,30 +155,7 @@ export default function DashboardHomePage() {
         )}
       </SectionCard>
 
-      {saved.length > 0 && (
-        <SectionCard
-          title="Saved services"
-          action={
-            <LinkButton to="/dashboard/saved-services" variant="ghost" size="sm">
-              View all
-            </LinkButton>
-          }
-        >
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {saved.slice(0, 4).map((service) => (
-              <li key={service.slug}>
-                <Link
-                  to={`/services/${service.slug}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-ink-200 px-3 py-2 text-sm hover:border-brand-300"
-                >
-                  <span className="truncate font-medium text-ink-800">{service.name}</span>
-                  <span className="shrink-0 text-xs text-ink-500">{service.department}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </SectionCard>
-      )}
+
     </div>
   );
 }

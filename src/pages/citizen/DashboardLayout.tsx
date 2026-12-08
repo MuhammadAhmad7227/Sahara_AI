@@ -50,7 +50,7 @@ function DashboardShell() {
           </div>
         </div>
         <p className="rounded-full border border-ink-200 bg-white px-2.5 py-1 text-[0.6875rem] text-ink-500">
-          Demonstration session — data is stored in this browser
+          Drafts and history are stored in this browser, not synced
         </p>
       </div>
 

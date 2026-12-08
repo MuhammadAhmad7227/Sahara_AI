@@ -35,17 +35,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { LinkButton } from '@/components/common/Button';
-import { VerificationBadge } from '@/components/common/Badge';
-import { CardGridSkeleton, ErrorState } from '@/components/common/States';
 import { Reveal } from '@/components/common/Reveal';
 import { SaharaOrb } from '@/components/brand/SaharaOrb';
-import { ServiceCard } from '@/components/services/ServiceCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTextDirection } from '@/i18n';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { useAsync } from '@/hooks/useAsync';
-import { getPopularServices } from '@/services/api/services';
-import { errorMessage } from '@/services/api/errors';
 import { cn } from '@/utils/cn';
 
 /* -------------------------------------------------------------------------- */
@@ -62,25 +56,25 @@ const pipeline = [
   {
     step: '02',
     title: 'Sahara understands',
-    body: 'The demo looks for words that match a stored service record.',
+    body: 'The assistant is not connected to published research yet.',
     icon: Languages,
   },
   {
     step: '03',
     title: 'Check the record status',
-    body: 'The current catalogue contains demonstration records that have not yet been verified.',
+    body: 'Only records published by a reviewer appear in the catalogue.',
     icon: ShieldCheck,
   },
   {
     step: '04',
     title: 'Sources are retrieved',
-    body: 'The demo shows the recorded publisher and any available source details.',
+    body: 'Published records include available research source claims.',
     icon: BookOpenCheck,
   },
   {
     step: '05',
-    title: 'Read the example answer',
-    body: 'This demo assembles a response from stored fields; it does not call a language model.',
+    title: 'Review the information',
+    body: 'Confirm important details with the responsible official office.',
     icon: Sparkles,
   },
   {
@@ -92,10 +86,10 @@ const pipeline = [
 ];
 
 const serviceUniverse = [
-  { label: 'Identity', detail: 'CNIC · Passport', to: '/services?category=identity', icon: BadgeCheck },
-  { label: 'Travel', detail: 'Passport information', to: '/services?q=passport', icon: MapPin },
+  { label: 'Identity', detail: 'CNIC · Passport', to: '/services', icon: BadgeCheck },
+  { label: 'Travel', detail: 'Passport information', to: '/services', icon: MapPin },
   { label: 'Welfare', detail: 'BISP · Zakat', to: '/welfare', icon: Building2 },
-  { label: 'Utilities', detail: 'Electricity · Gas', to: '/services?category=utilities', icon: Gauge },
+  { label: 'Utilities', detail: 'Electricity · Gas', to: '/services', icon: Gauge },
   { label: 'Complaints', detail: 'Draft · Escalate', to: '/complaints', icon: ScrollText },
   { label: 'Legal', detail: 'FIR · Rights', to: '/legal', icon: Scale },
 ];
@@ -103,7 +97,7 @@ const serviceUniverse = [
 const capabilities = [
   {
     title: 'Answers with a visible source',
-    body: 'A matching demo answer shows available source details. Check its status and confirm important information with the official office.',
+    body: 'Published research records include available source claims. Confirm important information with the official office.',
     icon: ShieldCheck,
     tone: 'green' as const,
   },
@@ -128,7 +122,7 @@ const capabilities = [
 ];
 
 const scope = [
-  { label: 'Punjab', detail: '16 service records across 7 departments', status: 'In review' },
+  { label: 'Punjab', detail: 'Research records awaiting review', status: 'In review' },
   { label: 'Federal', detail: 'Passport and NADRA guidance', status: 'In review' },
   { label: 'Sindh · KP · Balochistan', detail: 'Structure ready, records not yet authored', status: 'Planned' },
 ];
@@ -141,10 +135,9 @@ export default function HomePage() {
   const { t, language } = useLanguage();
   useDocumentTitle(
     'Sahara AI — Civic services for Pakistani citizens',
-    'Explore public service demonstration records in English, Urdu or Punjabi. Confirm important information with the relevant official office.',
+    'Explore published research service records. Confirm important information with the relevant official office.',
   );
 
-  const { data: services, loading, error, reload } = useAsync(() => getPopularServices(4), []);
 
   return (
     <>
@@ -225,70 +218,14 @@ export default function HomePage() {
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[0.625rem] font-semibold tracking-wide text-emerald-100">
                     <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse-soft" />
-                    {t('verify.demo')}
+                    Research
                   </span>
                 </div>
 
-                {/* Conversation */}
-                <div className="relative space-y-3 px-4 py-4">
-                  <div className="flex justify-end">
-                    <p className="max-w-[85%] rounded-2xl rounded-ee-md bg-white/12 px-3.5 py-2 text-[0.8125rem] leading-relaxed text-sand-50 ring-1 ring-white/10 backdrop-blur-sm">
-                      <bdi dir={getTextDirection(language)} lang={language}>{t('home.demoQuestion')}</bdi>
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2.5">
-                    <SaharaOrb size={24} className="mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <div className="rounded-2xl rounded-es-md border border-white/10 bg-white/[0.06] px-3.5 py-2.5 backdrop-blur-sm">
-                        <p className="text-[0.8125rem] leading-relaxed text-sand-50">
-                          <bdi dir={getTextDirection(language)} lang={language}>{t('home.demoAnswer')}</bdi>
-                        </p>
-
-                        <ul className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2.5">
-                          {[t('home.demoCnic'), t('home.demoResidence'), t('home.demoPhotos')].map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-center gap-1.5 text-[0.75rem] text-sand-200"
-                            >
-                              <ShieldCheck className="size-3 shrink-0 text-emerald-300" aria-hidden="true" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Provenance — the whole point of the product, made visible. */}
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-brand-950/40 px-2.5 py-1.5">
-                        <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-sand-200">
-                          {t('home.source')}
-                        </span>
-                        <span className="text-[0.6875rem] font-medium text-sand-100">
-                          District Administration (Punjab)
-                        </span>
-                        <span className="ms-auto inline-flex items-center gap-1 rounded bg-amber-400/15 px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-amber-200">
-                          <ShieldAlert className="size-2.5" aria-hidden="true" />
-                          {t('verify.pending')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Composer */}
-                <div className="relative border-t border-white/10 px-3 py-3">
-                  <Link to="/assistant" className="flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.08] py-1 pe-1 ps-3 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <Mic className="size-3.5 shrink-0 text-sand-300/70" aria-hidden="true" />
-                    <span className="flex-1 truncate text-[0.75rem] text-sand-200/60">
-                      {t('home.demoAsk')}
-                    </span>
-                    <span className="rounded-lg bg-accent-500 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-brand-950">
-                      {t('home.demoPrompt')}
-                    </span>
-                  </Link>
-                  <p className="mt-2 text-center text-xs leading-relaxed text-sand-200/90">
-                    {t('home.demoNotice')}
-                  </p>
+                <div className="relative space-y-3 px-4 py-6 text-sand-50">
+                  <p className="font-semibold">Service information</p>
+                  <p className="text-sm leading-relaxed">Browse research records published by a reviewer. Other data-based tools are not connected yet.</p>
+                  <Link to="/services" className="inline-block underline">Browse published services</Link>
                 </div>
               </div>
 
@@ -310,17 +247,8 @@ export default function HomePage() {
       {/* ================================================================== */}
       {/* 2 · Trust strip                                                    */}
       {/* ================================================================== */}
-      <section className="border-y border-brand-900/[0.07] bg-paper/70" aria-label="Verification states">
-        <div className="container-page flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">
-            {t('home.verificationStates')}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <VerificationBadge status="verified" />
-            <VerificationBadge status="pending_verification" />
-            <VerificationBadge status="demo" />
-          </div>
-        </div>
+      <section className="border-y border-brand-900/[0.07] bg-paper/70">
+        <p className="container-page py-4 text-sm text-ink-600">Publication is not a guarantee of accuracy. Confirm important details with the responsible official office.</p>
       </section>
 
       {/* A short, task-focused starting point for first-time visitors. */}
@@ -366,7 +294,7 @@ export default function HomePage() {
               <span className="display-serif italic text-brand-800">With clear limits.</span>
             </h2>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-600">
-              This frontend demonstration searches sample records and assembles a response. The records are not yet verified; confirm important details with the relevant official office.
+              The assistant is not yet connected to published research. Browse published services and confirm important information with the responsible official office.
             </p>
           </Reveal>
 
@@ -503,17 +431,7 @@ export default function HomePage() {
           </LinkButton>
         </Reveal>
 
-        {loading && <CardGridSkeleton count={4} />}
-        {!loading && error && (
-          <ErrorState title="Unable to load services" message={errorMessage(error)} onRetry={reload} />
-        )}
-        {!loading && !error && services && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
-            ))}
-          </div>
-        )}
+        <p className="text-sm text-ink-600">Browse research records published by an authorized reviewer. Records are shown only after publication.</p>
 
         {/* Secondary tools — deliberately quieter than the records above. */}
         <Reveal className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -676,7 +594,7 @@ export default function HomePage() {
                 <span className="display-serif italic text-sand-200">In your own language.</span>
               </h2>
               <p className="mt-3 text-[0.875rem] leading-relaxed text-brand-100/85">
-                Explore an example answer from the demo catalogue, or see when no matching record is available. Confirm important details with the relevant office.
+                The assistant is not connected to published research yet. Browse published services and confirm important details with the relevant office.
               </p>
             </div>
 

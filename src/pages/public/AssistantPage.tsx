@@ -18,8 +18,9 @@ import { LiveVoice } from '@/components/assistant/LiveVoice';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { languageMeta } from '@/i18n';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { askAssistant, sendAssistantFeedback, supportedLanguages } from '@/services/api/assistant';
+import { sendAssistantFeedback, supportedLanguages } from '@/services/api/assistant';
 import { errorMessage } from '@/services/api/errors';
+import { askAssistant } from '@/services/api/publishedAssistant';
 import { cn } from '@/utils/cn';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { useSpeechSynthesis } from '@/hooks/useSpeechSynthesis';
@@ -71,19 +72,6 @@ export default function AssistantPage() {
   const lastQuestionRef = useRef<string>('');
 
   useDocumentTitle(t('assistant.pageTitle'), t('assistant.pageDesc'));
-
-  // Restore the conversation for this browser session only.
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Turn[];
-        if (Array.isArray(parsed)) setTurns(parsed.slice(-20));
-      }
-    } catch {
-      /* ignore corrupted demo state */
-    }
-  }, []);
 
   useEffect(() => {
     try {
@@ -169,7 +157,7 @@ export default function AssistantPage() {
 
   return (
     <div className="container-page py-5 sm:py-8">
-      <div className="mb-4"><LiveVoice /></div>
+      <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-ink-900">The text assistant is not connected to published research yet. It will not provide sample answers. The voice feature is a separate private preview.</p><div className="mb-4"><LiveVoice /></div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-6">
         {/* Chat column */}
         <div className="flex min-h-[calc(100dvh-12rem)] flex-col overflow-hidden rounded-2xl border border-brand-900/[0.07] bg-paper shadow-2 shadow-bevel">
@@ -181,7 +169,7 @@ export default function AssistantPage() {
                 <h1 className="text-sm font-semibold tracking-tight text-ink-950">Sahara AI assistant</h1>
                 <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-ink-500">
                   <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-soft" aria-hidden="true" />
-                  {pending ? t('assistant.checkingRecords') : t('assistant.reviewedRecordsOnly')}
+                  {pending ? t('assistant.checkingRecords') : 'Not connected to published research'}
                 </p>
               </div>
             </div>
