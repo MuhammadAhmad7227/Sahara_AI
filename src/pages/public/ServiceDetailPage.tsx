@@ -341,8 +341,7 @@ export default function ServiceDetailPage() {
               </Button>
             </div>
             <p className="mt-3 border-t border-ink-100 pt-3 text-[0.6875rem] leading-relaxed text-ink-500">
-              Saved services are stored in this browser until you log in. A signed-in account keeps them on the
-              server.
+              Saved services are stored only in this browser, even when you sign in.
             </p>
           </div>
 

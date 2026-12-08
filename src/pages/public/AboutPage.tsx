@@ -142,7 +142,7 @@ export default function AboutPage() {
               use the platform.
             </p>
             <p>
-              Passwords are hashed on the server with Argon2 or bcrypt; the frontend never stores a password. Uploaded
+              Account authentication is handled by Supabase; do not share your password with anyone. Uploaded
               documents are restricted by type and size and are processed only after you give consent. Temporary files
               follow a stated retention rule.
             </p>

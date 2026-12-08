@@ -6,7 +6,8 @@
  * route and asserts that something meaningful is on screen — no crash, no
  * 404 page for a declared route, no blank screen.
  */
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+vi.mock('@/services/api/auth', () => import('@/test/mockAuth'));
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { router } from '@/routes/router';

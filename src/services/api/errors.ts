@@ -22,10 +22,13 @@ const byStatus: Record<number, string> = {
  * login form a 401 means "wrong credentials", not "please log in".
  */
 const byCode: Record<string, string> = {
+  not_configured: 'Account sign-in is not configured yet.',
+  signup_failed: 'Could not create the account. Check your details or try again later.',
+  not_available: 'Password reset is not available yet. Contact the project administrator.',
   network_error: 'Unable to connect to Sahara AI. Please check your connection and try again.',
   ai_unavailable:
     'The AI assistant is temporarily unavailable. You can still browse services and use the other tools.',
-  invalid_credentials: 'The email or password you entered is not correct.',
+  invalid_credentials: 'Unable to sign in. Check your email, password and email confirmation.',
   unauthorized: 'Please log in to continue.',
   email_taken: 'An account with this email already exists. Try logging in instead.',
   validation_error: 'Please check the information you entered.',

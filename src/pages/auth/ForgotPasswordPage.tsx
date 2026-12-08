@@ -77,7 +77,7 @@ export default function ForgotPasswordPage() {
             <>
               <h1 className="text-xl font-semibold tracking-tight text-ink-950">Reset your password</h1>
               <p className="mt-1 text-sm text-ink-600">
-                Enter the email address you registered with and we will send a reset link.
+                Password reset is not available yet. Contact the project administrator for help.
               </p>
 
               <form onSubmit={submit} noValidate className="mt-5 space-y-4">
@@ -108,7 +108,7 @@ export default function ForgotPasswordPage() {
                   </p>
                 )}
 
-                <Button type="submit" fullWidth loading={submitting}>
+                <Button type="submit" fullWidth loading={submitting} disabled>
                   {submitting ? 'Sending…' : 'Send reset link'}
                 </Button>
               </form>

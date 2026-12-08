@@ -1,181 +1,41 @@
-/**
- * Authentication API (maps to /api/auth/login, /register, /logout, /me).
- *
- * SECURITY NOTE — this is a *frontend demonstration*.
- *  - No password is stored, hashed or transmitted anywhere in demo mode.
- *  - The session object created here exists only so that role-aware navigation,
- *    protected routes and the admin area can be demonstrated.
- *  - When the backend is connected, the real API sets an HttpOnly session
- *    cookie and this module returns the profile; client-side route guards are a
- *    UX convenience only, never the security boundary.
- */
-import { mockRequest } from '@/services/api/client';
+/** Citizen authentication uses the public Supabase client; reviewer permissions are separate. */
+import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { ApiError, type AuthResult, type LoginRequest, type Language, type RegisterRequest, type UserProfile } from '@/types/domain';
 
-const SESSION_KEY = 'sahara.demo.session';
-
-interface DemoAccount {
-  email: string;
-  password: string;
-  profile: UserProfile;
+const url = import.meta.env.VITE_SUPABASE_URL;
+const publicKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const client = url && publicKey ? createClient(url, publicKey, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.sessionStorage, storageKey: 'sahara.citizen.auth' },
+}) : null;
+function backend() {
+  if (!client) throw new ApiError(503, 'Account sign-in is not configured yet.', 'not_configured');
+  return client;
 }
-
-const demoAccounts: DemoAccount[] = [
-  {
-    email: 'citizen@sahara.demo',
-    password: 'demo1234',
-    profile: {
-      id: 'usr-demo-citizen',
-      name: 'Citizen Demo',
-      email: 'citizen@sahara.demo',
-      role: 'citizen',
-      preferredLanguage: 'en',
-      district: 'Burewala',
-      createdAt: '2026-10-01T09:00:00Z',
-      sessionType: 'mock-demo',
-    },
-  },
-  {
-    email: 'admin@sahara.demo',
-    password: 'demo1234',
-    profile: {
-      id: 'usr-demo-admin',
-      name: 'Sajid Iqbal',
-      email: 'admin@sahara.demo',
-      role: 'admin',
-      preferredLanguage: 'en',
-      district: 'Multan',
-      createdAt: '2026-09-01T09:00:00Z',
-      sessionType: 'mock-demo',
-    },
-  },
-];
-
-function readSession(): AuthResult | null {
-  try {
-    const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    // Storage can contain stale data from an older version, or invalid JSON
-    // written by another script. Never let it crash the shared application shell.
-    if (!parsed || typeof parsed !== 'object') return null;
-    const candidate = parsed as Partial<AuthResult>;
-    const profile = candidate.user;
-    const expiresAt = typeof candidate.expiresAt === 'string' ? Date.parse(candidate.expiresAt) : NaN;
-    if (
-      !profile || typeof profile !== 'object' ||
-      typeof profile.name !== 'string' || !profile.name.trim() ||
-      typeof profile.id !== 'string' || typeof profile.email !== 'string' ||
-      (profile.role !== 'citizen' && profile.role !== 'admin') ||
-      typeof candidate.token !== 'string' ||
-      !Number.isFinite(expiresAt) || expiresAt <= Date.now()
-    ) {
-      window.localStorage.removeItem(SESSION_KEY);
-      return null;
-    }
-    return candidate as AuthResult;
-  } catch {
-    return null;
-  }
+function profile(user: User): UserProfile {
+  const language = user.user_metadata?.preferredLanguage;
+  return { id: user.id, email: user.email || '', name: String(user.user_metadata?.name || user.email || 'Citizen'), role: 'citizen', preferredLanguage: language === 'ur' || language === 'pa' ? language : 'en', district: typeof user.user_metadata?.district === 'string' ? user.user_metadata.district : null, createdAt: user.created_at, sessionType: 'api' };
 }
-
-function writeSession(result: AuthResult | null): void {
-  try {
-    if (result) window.localStorage.setItem(SESSION_KEY, JSON.stringify(result));
-    else window.localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-function createSession(profile: UserProfile, remember: boolean): AuthResult {
-  // A demo session token is a random, non-secret identifier — it grants nothing.
-  const token = `demo.${Math.random().toString(36).slice(2)}.${Date.now().toString(36)}`;
-  const ttl = remember ? 7 * 24 * 3600_000 : 12 * 3600_000;
-  return { user: profile, token, expiresAt: new Date(Date.now() + ttl).toISOString() };
-}
-
+function result(session: Session): AuthResult { return { user: profile(session.user), token: session.access_token, expiresAt: new Date((session.expires_at || 0) * 1000).toISOString() }; }
 export async function login(request: LoginRequest): Promise<AuthResult> {
-  const result = await mockRequest(
-    () => {
-      const account = demoAccounts.find(
-        (a) => a.email.toLowerCase() === request.email.trim().toLowerCase(),
-      );
-      if (!account || account.password !== request.password) {
-        throw new ApiError(401, 'The email or password you entered is not correct.', 'invalid_credentials');
-      }
-      const session = createSession(account.profile, Boolean(request.remember));
-      writeSession(session);
-      return session;
-    },
-    { latency: 650, failureRate: 0.04 },
-  );
-  if (!result.ok) throw result.error;
-  return result.data;
+  const { data, error } = await backend().auth.signInWithPassword({ email: request.email.trim(), password: request.password });
+  if (error || !data.session) throw new ApiError(401, 'Unable to sign in. Check your email, password and email confirmation.', 'invalid_credentials');
+  return result(data.session);
 }
-
-export async function register(request: RegisterRequest): Promise<AuthResult> {
-  const result = await mockRequest(
-    () => {
-      const exists = demoAccounts.some(
-        (a) => a.email.toLowerCase() === request.email.trim().toLowerCase(),
-      );
-      if (exists) {
-        throw new ApiError(409, 'An account with this email already exists.', 'email_taken');
-      }
-      const profile: UserProfile = {
-        id: `usr-demo-${Math.random().toString(36).slice(2, 8)}`,
-        name: request.name.trim(),
-        email: request.email.trim(),
-        role: 'citizen',
-        preferredLanguage: request.preferredLanguage,
-        district: null,
-        createdAt: new Date().toISOString(),
-        sessionType: 'mock-demo',
-      };
-      const session = createSession(profile, false);
-      writeSession(session);
-      return session;
-    },
-    { latency: 800, failureRate: 0.04 },
-  );
-  if (!result.ok) throw result.error;
-  return result.data;
+export async function register(request: RegisterRequest): Promise<AuthResult | null> {
+  const { data, error } = await backend().auth.signUp({ email: request.email.trim(), password: request.password, options: { data: { name: request.name.trim(), preferredLanguage: request.preferredLanguage }, emailRedirectTo: `${window.location.origin}/login` } });
+  if (error) throw new ApiError(400, 'Could not create the account. Check your details or try again later.', 'signup_failed');
+  return data.session ? result(data.session) : null;
 }
-
-export async function logout(): Promise<void> {
-  writeSession(null);
+export async function logout(): Promise<void> { const { error } = await backend().auth.signOut(); if (error) throw new ApiError(502, 'Could not sign out. Please try again.', 'logout_failed'); }
+export async function currentSession(): Promise<AuthResult | null> { if (!client) return null; const { data, error } = await client.auth.getSession(); return !error && data.session ? result(data.session) : null; }
+export function subscribeToSession(callback: (session: AuthResult | null) => void): () => void {
+  if (!client) return () => {};
+  const { data } = client.auth.onAuthStateChange((_event, session) => { callback(session ? result(session) : null); });
+  return () => data.subscription.unsubscribe();
 }
-
-export function currentSession(): AuthResult | null {
-  return readSession();
-}
-
-export async function requestPasswordReset(email: string): Promise<void> {
-  const result = await mockRequest(
-    () => {
-      // Deliberately identical response whether or not the account exists, so the
-      // UI never discloses which emails are registered.
-      void email;
-    },
-    { latency: 700 },
-  );
-  if (!result.ok) throw result.error;
-}
-
+export async function requestPasswordReset(_email: string): Promise<void> { throw new ApiError(503, 'Password reset is not available yet. Contact the project administrator.', 'not_available'); }
 export async function updateProfile(patch: { name?: string; preferredLanguage?: Language; district?: string | null }): Promise<UserProfile> {
-  const result = await mockRequest(() => {
-    const session = readSession();
-    if (!session) throw new ApiError(401, 'Please log in to continue.', 'unauthorized');
-    const updated: UserProfile = { ...session.user, ...patch };
-    writeSession({ ...session, user: updated });
-    return updated;
-  });
-  if (!result.ok) throw result.error;
-  return result.data;
+  const { data, error } = await backend().auth.updateUser({ data: patch });
+  if (error || !data.user) throw new ApiError(502, 'Could not update your profile.', 'update_failed');
+  return profile(data.user);
 }
-
-export const demoCredentials = {
-  citizen: { email: 'citizen@sahara.demo', password: 'demo1234' },
-  admin: { email: 'admin@sahara.demo', password: 'demo1234' },
-};
