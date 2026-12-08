@@ -48,3 +48,20 @@ rate limiting, or production operational monitoring is included yet. Add those
 and independently verify sources before relying on records for consequential
 advice. Source links receive only syntax validation, not ownership or safety
 verification. The current website is unchanged and does not use this backend.
+
+## Research review interface
+
+The separate `/research-review` page signs in directly with Supabase Auth, not
+with the demo application login. Set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` (the project's **publishable/anon** key, never the
+service role or secret key) in Vercel for the deployment target and rebuild.
+These two values are intentionally public in browser code. Supabase RLS must
+remain enabled; the backend additionally checks reviewer membership on each
+request. Sessions are held in memory and cleared on reload or sign-out. The
+public `/research-services` page lists only records the review API publishes;
+the original `/services` catalogue remains explicitly labelled as demo data.
+
+The staging-based SQL import may set candidate links to null; source URL text
+remains in the original fields for review. Publication needs manual source and
+field verification; the interface does not perform it automatically. Real
+Supabase authentication and end-to-end review should be tested before use.

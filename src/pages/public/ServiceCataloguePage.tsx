@@ -167,6 +167,8 @@ export default function ServiceCataloguePage() {
         description={t('services.headingDesc')}
       />
 
+      <p className="mt-5 rounded-lg border border-brand-200 bg-white p-4 text-sm">This catalogue contains demo records. <Link to="/research-services" className="font-semibold text-brand-800 underline">View published research services</Link>.</p>
+
       <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
         {/* Desktop filters */}
         <aside className="hidden lg:block" aria-label={t('services.filters')}>
