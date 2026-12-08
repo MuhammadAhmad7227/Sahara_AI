@@ -14,6 +14,14 @@ describe('Research services pages', () => {
     expect(await screen.findByText('No research services have been published yet.')).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toBe('/api/research-services?page=1');
   });
+  it('shows only safe research source links without calling them verified', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ services: [{ id: 'SRV-1', name: 'Service', links: { official_url: 'https://example.org/info', invalid: 'javascript:alert(1)' } }], page: 1, pageSize: 20, total: 1 }) }));
+    render(<MemoryRouter><ResearchServicesPage /></MemoryRouter>);
+    const link = await screen.findByRole('link', { name: /official url/i });
+    expect(link).toHaveAttribute('href', 'https://example.org/info');
+    expect(screen.queryByRole('link', { name: /invalid/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/not a guarantee of accuracy/i)).toBeInTheDocument();
+  });
   it('reports backend failure rather than showing demo records', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     render(<MemoryRouter><ResearchServicesPage /></MemoryRouter>);

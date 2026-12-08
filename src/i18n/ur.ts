@@ -151,11 +151,11 @@ export const ur: Partial<Record<keyof Dictionary, string>> = {
   'home.languagesValue': 'اردو · پنجابی · انگریزی',
   'home.titleAccent': 'آسان الفاظ میں۔',
   'home.subtitle':
-    'صحرا سے سرکاری خدمات، دستاویزات، درخواستوں اور شکایات کے بارے میں اردو، پنجابی یا انگریزی میں پوچھیں۔ متعلقہ ریکارڈ ملنے پر اس کا ماخذ اور تصدیق کی حیثیت دیکھیں۔',
+    'سرکاری خدمات پر شائع شدہ تحقیق دیکھیں۔ تحریری معاون ابھی منسلک نہیں؛ اہم معلومات متعلقہ دفتر سے تصدیق کریں۔',
   'home.primaryCta': 'صحرا سے بات کریں',
   'home.secondaryCta': 'سروسز دیکھیں',
   'home.languages': 'زبانیں',
-  'home.everyAnswer': 'ہر جواب میں',
+  'home.everyAnswer': 'تحقیقی ریکارڈ',
   'home.everyAnswerValue': 'حیثیت اور دستیاب ماخذ',
   'home.access': 'رسائی',
   'home.accessValue': 'مفت، اکاؤنٹ کی ضرورت نہیں',
@@ -424,7 +424,7 @@ export const ur: Partial<Record<keyof Dictionary, string>> = {
   'footer.about': 'تعارف',
   'footer.feedback': 'رائے',
   'footer.project': 'فائنل ایئر پروجیکٹ، زرعی یونیورسٹی فیصل آباد (بریوالہ کیمپس)',
-  'footer.demoData': 'فرنٹ اینڈ ڈویلپمنٹ ورژن — مظاہرے کا ڈیٹا',
+  'footer.demoData': 'کچھ سہولیات ابھی منسلک نہیں ہیں',
 
   // ---- System ------------------------------------------------------------
   'system.notFoundTitle': 'یہ صفحہ نہیں مل سکا',

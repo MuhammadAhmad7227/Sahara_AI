@@ -146,11 +146,11 @@ export const en = {
   'home.languagesValue': 'Urdu · Punjabi · English',
   'home.titleAccent': 'explained simply.',
   'home.subtitle':
-    'Ask Sahara about services, documents, applications and complaints in English, Urdu or Punjabi. When a matching record is available, check its source and verification status.',
+    'Browse published research on public services. The text assistant is not connected yet; confirm important information with the responsible office.',
   'home.primaryCta': 'Talk to Sahara',
   'home.secondaryCta': 'Explore services',
   'home.languages': 'Languages',
-  'home.everyAnswer': 'Every answer',
+  'home.everyAnswer': 'Research records',
   'home.everyAnswerValue': 'Status and available sources',
   'home.access': 'Access',
   'home.accessValue': 'Free, no account needed',
@@ -426,7 +426,7 @@ export const en = {
   'footer.about': 'About',
   'footer.feedback': 'Feedback',
   'footer.project': 'Final Year Project, University of Agriculture Faisalabad (Burewala Campus)',
-  'footer.demoData': 'Frontend development build — demonstration data',
+  'footer.demoData': 'Some features are not connected yet',
 
   // ---- System ------------------------------------------------------------
   'system.notFoundTitle': 'This page could not be found',
