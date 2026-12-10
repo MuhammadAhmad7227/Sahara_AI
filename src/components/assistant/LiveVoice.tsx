@@ -103,7 +103,7 @@ export function LiveVoice() {
         if (!response.ok) {
         const data = await response.json().catch(() => ({})) as { error?: string };
         if (resources.current !== r) return;
-        end(response.status === 401 ? 'live.signInRequired' : response.status === 429 ? 'live.providerLimited' : data.error === 'not_configured' || data.error === 'authentication_unavailable' ? 'live.notConfigured' : 'live.failed');
+        end(response.status === 401 ? 'live.signInRequired' : response.status === 429 ? (data.error === 'provider_billing' ? 'live.providerBilling' : data.error === 'provider_rate_limit' ? 'live.providerLimited' : 'live.providerUnknown') : data.error === 'not_configured' || data.error === 'authentication_unavailable' ? 'live.notConfigured' : 'live.failed');
         return;
       }
       if (!response.headers.get('content-type')?.includes('application/sdp')) { end('live.failed'); return; }

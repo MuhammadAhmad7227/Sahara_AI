@@ -76,5 +76,14 @@ test('resets intermediate text when research lookup is requested and streams the
 
 test('reports provider rate limiting distinctly', async () => {
   setup(); const r = res(); await makeHandler(() => db(), async () => new Response('', { status: 429 }))(req(), r);
-  assert.equal(r.code, 429); assert.equal(r.body.error, 'provider_limited');
+  assert.equal(r.code, 429); assert.equal(r.body.error, 'provider_limit_unknown');
+});
+
+
+test('classifies provider billing and rate errors without exposing provider details', async () => {
+  setup();
+  for (const [code, expected] of [['insufficient_quota','provider_billing'], ['rate_limit_exceeded','provider_rate_limit']]) {
+    const r = res(); await makeHandler(() => db(), async () => Response.json({ error: { code, message: 'private detail' } }, {status:429}))(req(), r);
+    assert.equal(r.code, 429); assert.equal(r.body.error, expected); assert.doesNotMatch(JSON.stringify(r.body), /private detail/);
+  }
 });

@@ -1,4 +1,5 @@
 import { createBackend, sameOrigin } from '../server/supabase.js';
+import { classifyProviderLimit } from '../server/openai-errors.js';
 
 // Verify Supabase authentication before making a provider request.
 export function makeHandler(getBackend = createBackend, callFetch = (...args) => fetch(...args)) {
@@ -44,7 +45,7 @@ return async function handler(req, res) {
       body: form,
       signal: AbortSignal.timeout(25000),
     });
-    if (upstream.status === 429) return fail(429, 'provider_limited');
+    if (upstream.status === 429) return fail(429, await classifyProviderLimit(upstream));
     if (!upstream.ok) return fail(502, 'provider_unavailable');
     const answer = await upstream.text();
     if (!answer.startsWith('v=0') || answer.length > 65536) return fail(502, 'provider_unavailable');

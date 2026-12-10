@@ -1,4 +1,5 @@
 import { createBackend, sameOrigin } from '../server/supabase.js';
+import { classifyProviderLimit } from '../server/openai-errors.js';
 
 const LANGUAGES = ['en', 'ur', 'pa'];
 const MAX_ROUNDS = 3;
@@ -84,7 +85,7 @@ export function makeHandler(getBackend = createBackend, callFetch = (...args) =>
             input: messages, tools: [tool, { type: 'web_search' }], tool_choice: 'auto', max_tool_calls: 3, max_output_tokens: 1200, stream }),
           signal: AbortSignal.timeout(55000),
         });
-        if (response.status === 429) return finish(429, { error: 'provider_limited' });
+        if (response.status === 429) return finish(429, { error: await classifyProviderLimit(response) });
         if (!response.ok) return finish(502, { error: 'provider_unavailable' });
         const payload = stream ? await readProviderStream(response, delta => emit({ type: 'delta', delta })) : await response.json();
         if (!Array.isArray(payload.output)) return finish(502, { error: 'provider_unavailable' });

@@ -1,6 +1,12 @@
 import { currentSession } from '@/services/api/auth';
 import type { AssistantAnswer, AssistantAskRequest } from '@/types/domain';
 
+function providerError(code?: string): string {
+  if (code === 'provider_billing') return 'The AI provider reports an account quota or billing issue. Please contact the site administrator.';
+  if (code === 'provider_rate_limit') return 'The AI provider is temporarily limiting requests. Please try again later.';
+  return 'The AI provider could not accept this request. Please try again or contact the site administrator.';
+}
+
 type HistoryTurn = { role: 'user' | 'assistant'; text: string };
 
 /** Server validates the Supabase token, validates the caller and calls providers. */
@@ -16,7 +22,7 @@ export async function askAssistant(request: AssistantAskRequest & { history?: Hi
   } catch { throw new Error('Unable to connect. Please check your connection and try again.'); }
   if (!response.ok) {
     if (response.status === 401) throw new Error('Please log in to use the assistant.');
-    if (response.status === 429) throw new Error('The AI provider is temporarily limiting requests. Please try again later.');
+    if (response.status === 429) { const body = await response.json().catch(() => null) as { error?: string } | null; throw new Error(providerError(body?.error)); }
     if (response.status === 503) throw new Error('The assistant is not configured yet. Please try again later.');
     throw new Error('The assistant could not answer. Please try again later.');
   }
@@ -33,14 +39,14 @@ export async function askAssistant(request: AssistantAskRequest & { history?: Hi
       while ((newline = buffer.indexOf('\n')) >= 0) {
         const line = buffer.slice(0, newline); buffer = buffer.slice(newline + 1);
         if (!line.trim()) continue;
-        const event: { type: string; delta?: string } = JSON.parse(line);
+        const event: { type: string; delta?: string; error?: string } = JSON.parse(line);
         if (event.type === 'delta' && typeof event.delta === 'string') {
           partial += event.delta;
           if (partial.length > 20000) throw new Error('The assistant response was too large.');
           request.onProgress?.(partial);
         } else if (event.type === 'reset') { partial = ''; request.onProgress?.(''); }
         else if (event.type === 'done') data = event;
-        else if (event.type === 'error') throw new Error('The assistant could not answer. Please try again later.');
+        else if (event.type === 'error') throw new Error(event.error?.startsWith('provider_') ? providerError(event.error) : 'The assistant could not answer. Please try again later.');
       }
       if (done) break;
     }

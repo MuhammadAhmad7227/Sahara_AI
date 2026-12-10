@@ -18,6 +18,8 @@ export const en = {
   'live.description': 'Talk naturally with an OpenAI voice agent. It is separate from the demonstration text assistant and is not connected to verified government records.',
   'live.notice': 'With your permission, microphone audio is sent to OpenAI and may be processed under its policies. Avoid sharing passwords, OTPs, financial details or sensitive personal information. Answers may be wrong; confirm important details with the official office. Usage may incur charges.',
   'live.signInRequired': 'Sign in before starting voice.',
+  'live.providerBilling': 'Voice is unavailable because the AI provider reports an account quota or billing issue. Please contact the site administrator.',
+  'live.providerUnknown': 'Voice is unavailable because the AI provider rejected the request. Please contact the site administrator if this continues.',
   'live.providerLimited': 'The AI provider is temporarily limiting requests. Please try again later.',
   'live.billingNotice': 'Sign in to use voice. The AI provider may charge for usage and may impose its own limits.',
   'live.transcript': 'Conversation transcript',

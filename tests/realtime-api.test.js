@@ -80,5 +80,16 @@ test('requires real authentication but no longer applies app usage quotas', asyn
 test('distinguishes provider rate limiting from an application quota', async () => {
   configure(); globalThis.fetch = async () => new Response('', { status: 429 });
   const res = response(); await handler(request(), res);
-  assert.equal(res.statusCode, 429); assert.deepEqual(res.body, { error: 'provider_limited' });
+  assert.equal(res.statusCode, 429); assert.deepEqual(res.body, { error: 'provider_limit_unknown' });
+});
+
+
+test('reports provider billing and rate errors without exposing upstream content', async () => {
+  configure();
+  for (const [code, expected] of [['insufficient_quota','provider_billing'], ['rate_limit_exceeded','provider_rate_limit']]) {
+    globalThis.fetch = async () => Response.json({ error: { code, message: 'private provider detail' } }, {status:429});
+    const res = response(); await handler(request(), res);
+    assert.equal(res.statusCode, 429); assert.equal(res.body.error, expected);
+    assert.doesNotMatch(JSON.stringify(res.body), /private provider detail/);
+  }
 });
