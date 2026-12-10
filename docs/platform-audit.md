@@ -53,3 +53,7 @@ The private preview now requests optional provider-side input transcription and 
 ## Voice access update
 
 The owner requested removal of the shared access-code gate. Voice now starts by button after sign-in and microphone permission; authenticated per-user and global request reservations remain required. This broadens availability to signed-in users. Browser-side duration is not an enforceable spending cap, so provider budget controls and server-side duration/concurrency enforcement remain important before a broad launch.
+
+## Usage policy update
+
+The owner requested removing application request limits. The text and voice APIs no longer call the previously installed quota function or enforce per-user, per-minute, or global request caps; the browser five-minute voice stop was removed. The existing table and records are retained. Provider limits, availability and billing still apply. There is currently no app-level request-rate, concurrent-session or server-enforced voice-duration protection, creating a significant abuse and cost risk. Real provider calls and speech remain unverified.

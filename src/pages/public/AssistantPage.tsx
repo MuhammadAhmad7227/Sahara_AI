@@ -164,7 +164,7 @@ export default function AssistantPage() {
                 <h1 className="text-sm font-semibold tracking-tight text-ink-950">Sahara AI assistant</h1>
                 <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-ink-500">
                   <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-soft" aria-hidden="true" />
-                  {pending ? t('assistant.checkingRecords') : 'Sign-in and usage limits required'}
+                  {pending ? t('assistant.checkingRecords') : 'Sign-in required'}
                 </p>
               </div>
             </div>

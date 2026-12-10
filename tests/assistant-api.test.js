@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeHandler } from '../api/assistant.js';
 const original = { ...process.env };
 afterEach(() => { process.env = { ...original }; });
-const setup = () => { process.env.OPENAI_API_KEY = 'test-secret'; process.env.ASSISTANT_DAILY_USER_LIMIT = '5'; process.env.ASSISTANT_DAILY_GLOBAL_LIMIT = '50'; };
+const setup = () => { process.env.OPENAI_API_KEY = 'test-secret'; delete process.env.ASSISTANT_DAILY_USER_LIMIT; delete process.env.ASSISTANT_DAILY_GLOBAL_LIMIT; };
 const req = (change = {}) => ({ method: 'POST', headers: { host: 'sahara.test', origin: 'https://sahara.test', authorization: 'Bearer valid' }, body: { question: 'What services exist?', language: 'en', history: [] }, ...change });
 const res = () => ({ headers: {}, chunks: [], setHeader(k, v) { this.headers[k] = v; }, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; }, write(v) { this.chunks.push(v); }, end() { this.ended = true; return this; } });
 function db({ user = true, allowed = true, quotaError = false } = {}) {
@@ -17,11 +17,11 @@ test('fails closed for missing configuration, cross-origin, and unauthenticated 
   setup(); r = res(); await makeHandler(() => db())(req({headers:{host:'sahara.test',origin:'https://evil.test',authorization:'Bearer valid'}}), r); assert.equal(r.code, 403);
   r = res(); await makeHandler(() => db({user:false}))(req(), r); assert.equal(r.code, 401);
 });
-test('rejects invalid inputs and refuses requests if usage limits are unavailable or exceeded', async () => {
-  setup(); let called = false; const fetcher = async () => { called = true; };
-  let r = res(); await makeHandler(() => db(), fetcher)(req({body:{question:'x'.repeat(801),language:'en',history:[]}}), r); assert.equal(r.code, 400);
-  r = res(); await makeHandler(() => db({quotaError:true}), fetcher)(req(), r); assert.equal(r.code, 503);
-  r = res(); await makeHandler(() => db({allowed:false}), fetcher)(req(), r); assert.equal(r.code, 429); assert.equal(called, false);
+test('rejects invalid input and does not require app usage limits', async () => {
+  setup(); let called = false; const fetcher = async () => { called = true; return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:'Hello',annotations:[]}]}]}); };
+  let r = res(); await makeHandler(() => db(), fetcher)(req({body:{question:'x'.repeat(801),language:'en',history:[]}}), r); assert.equal(r.code, 400); assert.equal(called, false);
+  const backend = db({allowed:false, quotaError:true}); r = res(); await makeHandler(() => backend, fetcher)(req(), r);
+  assert.equal(r.code, 200); assert.equal(called, true); assert.equal(backend.calls.some(c => c[0] === 'claim_assistant_request'), false);
 });
 test('uses only published research, carries conversation, and returns safe web citations without secrets', async () => {
   setup(); const backend = db(); let requests = 0;
@@ -71,4 +71,10 @@ test('resets intermediate text when research lookup is requested and streams the
   const events = r.chunks.map(c => JSON.parse(c));
   assert.deepEqual(events.map(e => e.type), ['delta','reset','delta','done']);
   assert.equal(events[3].recordsRetrieved, 1);
+});
+
+
+test('reports provider rate limiting distinctly', async () => {
+  setup(); const r = res(); await makeHandler(() => db(), async () => new Response('', { status: 429 }))(req(), r);
+  assert.equal(r.code, 429); assert.equal(r.body.error, 'provider_limited');
 });

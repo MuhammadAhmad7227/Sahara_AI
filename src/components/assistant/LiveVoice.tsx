@@ -72,7 +72,7 @@ export function LiveVoice() {
         if (resources.current !== r) return;
         if (peer.connectionState === 'connected') {
           if (r.timer !== null) window.clearTimeout(r.timer);
-          r.timer = window.setTimeout(() => { if (resources.current === r) end('live.limit'); }, 5 * 60 * 1000);
+          r.timer = null;
           setStatus('connected');
         } else if (peer.connectionState === 'failed' || peer.connectionState === 'disconnected' || peer.connectionState === 'closed') end('live.disconnected');
       };
@@ -103,7 +103,7 @@ export function LiveVoice() {
         if (!response.ok) {
         const data = await response.json().catch(() => ({})) as { error?: string };
         if (resources.current !== r) return;
-        end(response.status === 401 ? 'live.signInRequired' : response.status === 429 ? 'live.usageLimit' : data.error === 'not_configured' || data.error === 'usage_controls_unavailable' ? 'live.notConfigured' : 'live.failed');
+        end(response.status === 401 ? 'live.signInRequired' : response.status === 429 ? 'live.providerLimited' : data.error === 'not_configured' || data.error === 'authentication_unavailable' ? 'live.notConfigured' : 'live.failed');
         return;
       }
       if (!response.headers.get('content-type')?.includes('application/sdp')) { end('live.failed'); return; }
@@ -131,7 +131,7 @@ export function LiveVoice() {
         <div><h2 id="live-voice-heading" className="font-semibold text-ink-950">{t('live.title')}</h2><p dir="auto" className="mt-1 text-sm leading-relaxed text-ink-600">{t('live.description')}</p></div>
       </div>
       <p dir="auto" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950">{t('live.notice')}</p>
-      <p dir="auto" className="mt-2 text-xs text-ink-600">{t('live.quotaNotice')}</p>
+      <p dir="auto" className="mt-2 text-xs text-ink-600">{t('live.billingNotice')}</p>
       {status === 'idle' && <div className="mt-3 flex flex-wrap items-end gap-2">
         <Button onClick={() => void start()} leadingIcon={<Mic className="size-4" aria-hidden="true" />}>{t('live.start')}</Button>
       </div>}

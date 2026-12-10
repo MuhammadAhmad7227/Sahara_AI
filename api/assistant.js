@@ -11,7 +11,6 @@ const tool = {
 function validUrl(raw) {
   try { const u = new URL(raw); return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password ? u.href : null; } catch { return null; }
 }
-function limit(name, max) { const n = Number(process.env[name]); return Number.isInteger(n) && n > 0 && n <= max ? n : null; }
 
 // Parse the provider's SSE incrementally; only forward text, not provider metadata or errors.
 async function readProviderStream(response, onDelta) {
@@ -52,10 +51,8 @@ export function makeHandler(getBackend = createBackend, callFetch = (...args) =>
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'method_not_allowed' }); }
     if (!sameOrigin(req)) return res.status(403).json({ error: 'invalid_origin' });
     const key = process.env.OPENAI_API_KEY;
-    const userLimit = limit('ASSISTANT_DAILY_USER_LIMIT', 100);
-    const globalLimit = limit('ASSISTANT_DAILY_GLOBAL_LIMIT', 10000);
     const db = getBackend();
-    if (!key || !db || !userLimit || !globalLimit) return res.status(503).json({ error: 'not_configured' });
+    if (!key || !db) return res.status(503).json({ error: 'not_configured' });
     const auth = req.headers.authorization || '';
     if (!/^Bearer \S+$/.test(auth)) return res.status(401).json({ error: 'sign_in_required' });
     const { question, language, history, stream = false } = req.body || {};
@@ -74,9 +71,6 @@ export function makeHandler(getBackend = createBackend, callFetch = (...args) =>
     try {
       const identity = await db.auth.getUser(auth.slice(7));
       if (identity.error || !identity.data?.user?.id) return res.status(401).json({ error: 'sign_in_required' });
-      const reservation = await db.rpc('claim_assistant_request', { p_user_id: identity.data.user.id, p_user_limit: userLimit, p_global_limit: globalLimit });
-      if (reservation.error || typeof reservation.data !== 'boolean') return res.status(503).json({ error: 'usage_controls_unavailable' });
-      if (!reservation.data) return res.status(429).json({ error: 'usage_limit_reached' });
       const messages = history.map(t => ({ role: t.role, content: t.text }));
       messages.push({ role: 'user', content: question.trim() });
       let records = 0;
@@ -90,6 +84,7 @@ export function makeHandler(getBackend = createBackend, callFetch = (...args) =>
             input: messages, tools: [tool, { type: 'web_search' }], tool_choice: 'auto', max_tool_calls: 3, max_output_tokens: 1200, stream }),
           signal: AbortSignal.timeout(55000),
         });
+        if (response.status === 429) return finish(429, { error: 'provider_limited' });
         if (!response.ok) return finish(502, { error: 'provider_unavailable' });
         const payload = stream ? await readProviderStream(response, delta => emit({ type: 'delta', delta })) : await response.json();
         if (!Array.isArray(payload.output)) return finish(502, { error: 'provider_unavailable' });

@@ -18,7 +18,7 @@ const response = () => ({
   json(value) { this.body = value; return this; },
   send(value) { this.body = value; return this; },
 });
-const configure = () => { process.env.OPENAI_API_KEY = 'server-key-for-test'; process.env.ASSISTANT_DAILY_USER_LIMIT = '5'; process.env.ASSISTANT_DAILY_GLOBAL_LIMIT = '50'; };
+const configure = () => { process.env.OPENAI_API_KEY = 'server-key-for-test'; delete process.env.ASSISTANT_DAILY_USER_LIMIT; delete process.env.ASSISTANT_DAILY_GLOBAL_LIMIT; };
 
 test('fails closed without provider configuration and rejects cross-origin requests', async () => {
   delete process.env.OPENAI_API_KEY;
@@ -66,13 +66,19 @@ test('does not expose provider errors or secrets', async () => {
 });
 
 
-test('requires real authentication and shared usage reservation before the provider', async () => {
+test('requires real authentication but no longer applies app usage quotas', async () => {
   configure(); let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response('v=0', { status: 200 }); };
   let res = response(); await handler(request({ headers: { host: 'sahara.test', origin: 'https://sahara.test' } }), res);
   assert.equal(res.statusCode, 401); assert.equal(calls, 0);
-  const deniedDb = { ...db, rpc: async () => ({ data: false, error: null }) };
-  res = response(); await makeHandler(() => deniedDb)(request(), res); assert.equal(res.statusCode, 429); assert.equal(calls, 0);
-  const errorDb = { ...db, rpc: async () => ({ data: null, error: { message: 'unavailable' } }) };
-  res = response(); await makeHandler(() => errorDb)(request(), res); assert.equal(res.statusCode, 503); assert.equal(calls, 0);
+  const noQuotaDb = { ...db, rpc: async () => { throw new Error('quota should not be called'); } };
+  res = response(); await makeHandler(() => noQuotaDb)(request(), res);
+  assert.equal(res.statusCode, 200); assert.equal(calls, 1);
+});
+
+
+test('distinguishes provider rate limiting from an application quota', async () => {
+  configure(); globalThis.fetch = async () => new Response('', { status: 429 });
+  const res = response(); await handler(request(), res);
+  assert.equal(res.statusCode, 429); assert.deepEqual(res.body, { error: 'provider_limited' });
 });

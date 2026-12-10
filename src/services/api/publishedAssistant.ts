@@ -3,7 +3,7 @@ import type { AssistantAnswer, AssistantAskRequest } from '@/types/domain';
 
 type HistoryTurn = { role: 'user' | 'assistant'; text: string };
 
-/** Server validates the Supabase token, reserves a shared quota, and calls providers. */
+/** Server validates the Supabase token, validates the caller and calls providers. */
 export async function askAssistant(request: AssistantAskRequest & { history?: HistoryTurn[]; onProgress?: (text: string) => void }): Promise<AssistantAnswer> {
   const session = await currentSession();
   if (!session?.token) throw new Error('Please log in to use the assistant.');
@@ -16,7 +16,7 @@ export async function askAssistant(request: AssistantAskRequest & { history?: Hi
   } catch { throw new Error('Unable to connect. Please check your connection and try again.'); }
   if (!response.ok) {
     if (response.status === 401) throw new Error('Please log in to use the assistant.');
-    if (response.status === 429) throw new Error('The assistant usage limit has been reached. Please wait and try again later.');
+    if (response.status === 429) throw new Error('The AI provider is temporarily limiting requests. Please try again later.');
     if (response.status === 503) throw new Error('The assistant is not configured yet. Please try again later.');
     throw new Error('The assistant could not answer. Please try again later.');
   }

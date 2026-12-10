@@ -1,6 +1,6 @@
 import { createBackend, sameOrigin } from '../server/supabase.js';
 
-// Supabase authentication and shared request quotas are mandatory.
+// Verify Supabase authentication before making a provider request.
 export function makeHandler(getBackend = createBackend, callFetch = (...args) => fetch(...args)) {
 return async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -15,9 +15,7 @@ return async function handler(req, res) {
 
   if (!sameOrigin(req)) return fail(403, 'invalid_origin');
   const db = getBackend();
-  const userLimit = Number(process.env.ASSISTANT_DAILY_USER_LIMIT);
-  const globalLimit = Number(process.env.ASSISTANT_DAILY_GLOBAL_LIMIT);
-  if (!db || !Number.isInteger(userLimit) || userLimit < 1 || userLimit > 100 || !Number.isInteger(globalLimit) || globalLimit < 1 || globalLimit > 10000) return fail(503, 'not_configured');
+  if (!db) return fail(503, 'not_configured');
   const auth = req.headers.authorization || '';
   if (!/^Bearer \S+$/.test(auth)) return fail(401, 'sign_in_required');
 
@@ -28,11 +26,7 @@ return async function handler(req, res) {
   try {
     const identity = await db.auth.getUser(auth.slice(7));
     if (identity.error || !identity.data?.user?.id) return fail(401, 'sign_in_required');
-    // Voice session starts share the text assistant's daily/minute request budget.
-    const reservation = await db.rpc('claim_assistant_request', { p_user_id: identity.data.user.id, p_user_limit: userLimit, p_global_limit: globalLimit });
-    if (reservation.error || typeof reservation.data !== 'boolean') return fail(503, 'usage_controls_unavailable');
-    if (!reservation.data) return fail(429, 'usage_limit_reached');
-  } catch { return fail(503, 'usage_controls_unavailable'); }
+  } catch { return fail(503, 'authentication_unavailable'); }
   const languages = { en: 'English', ur: 'Urdu', pa: 'Punjabi (Shahmukhi)' };
   const session = {
     type: 'realtime',
@@ -50,6 +44,7 @@ return async function handler(req, res) {
       body: form,
       signal: AbortSignal.timeout(25000),
     });
+    if (upstream.status === 429) return fail(429, 'provider_limited');
     if (!upstream.ok) return fail(502, 'provider_unavailable');
     const answer = await upstream.text();
     if (!answer.startsWith('v=0') || answer.length > 65536) return fail(502, 'provider_unavailable');
