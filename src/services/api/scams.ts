@@ -24,7 +24,7 @@ const rules: Rule[] = [
     severity: 'high',
     pattern: /\b(otp|o\.t\.p|one[- ]time password|pin code|pin number|password)\b|(?:پاس ورڈ|او ٹی پی)/i,
     explanation:
-      'No genuine bank, utility or government office asks for your OTP, PIN or password. Sharing it authorises a transaction on your account.',
+      'Never share an OTP, PIN or password. Sharing a code can authorize access or a transaction.',
   },
   {
     id: 'urgency',
@@ -32,7 +32,7 @@ const rules: Rule[] = [
     severity: 'high',
     pattern: /\b(within \d+ (minutes|hours)|expire[sd]?|immediately|urgent|last warning|account (will be )?(blocked|closed|suspended))\b|(?:آخری موقع|فوراً|بند کر دیا)/i,
     explanation:
-      'A short deadline is used to stop you checking the message with the real organisation. Genuine offices do not demand instant action by SMS.',
+      'Urgency can pressure you into acting before checking the message independently.',
   },
   {
     id: 'payment_request',
@@ -40,7 +40,7 @@ const rules: Rule[] = [
     severity: 'high',
     pattern: /\b(send (rs\.?|pkr|money)|transfer (rs\.?|pkr|amount)|pay (rs\.?|pkr)|easy ?paisa|jazz ?cash|easypaisa)\b|(?:جاز کیش|ایزی پیسہ)/i,
     explanation:
-      'Payments requested through a personal wallet or by message are a common fraud pattern. Official fees are paid at an office or a bank counter with a receipt.',
+      'Payments requested through a personal wallet or by message are a common fraud pattern. Check payment instructions independently through the organisation’s official channel.',
   },
   {
     id: 'suspicious_link',
@@ -56,7 +56,7 @@ const rules: Rule[] = [
     severity: 'medium',
     pattern: /\b(congratulation|congrats|you (have )?won|winner|lottery|prize|reward|scholarship award)\b|(?:مبارک ہو|انعام)/i,
     explanation:
-      'Unexpected prizes are a standard bait. A real programme does not ask a winner to pay a fee or share bank details to release money.',
+      'Unexpected prizes are a standard bait. A request for an upfront fee or sensitive financial details is a warning sign.',
   },
   {
     id: 'sensitive_info',

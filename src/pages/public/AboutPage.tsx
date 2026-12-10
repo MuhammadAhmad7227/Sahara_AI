@@ -32,7 +32,7 @@ const pipeline = [
   },
   {
     title: 'The AI explains, it does not invent',
-    body: 'The text assistant is not yet connected to published research. It does not currently provide answers.',
+    body: 'The signed-in text assistant can retrieve published service records and search the web when needed. It may make mistakes; confirm important details with the responsible office.',
     icon: Sparkles,
   },
   {

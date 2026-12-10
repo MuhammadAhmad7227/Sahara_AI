@@ -11,7 +11,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run && npm run test:api",
     "test:watch": "vitest",
-    "test:api": "node --test tests/realtime-api.test.js tests/research-api.test.js tests/assistant-api.test.js",
+    "test:api": "node --test tests/realtime-api.test.js tests/research-api.test.js tests/assistant-api.test.js tests/research-retrieval.test.js",
     "test:research": "python3 -m unittest discover -s tests -p 'test_research_import.py'"
   },
   "dependencies": {

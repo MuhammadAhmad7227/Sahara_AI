@@ -141,7 +141,7 @@ export default function ScamDetectorPage() {
               <span>
                 {wordCount} words · {text.length}/2000 characters
               </span>
-              <span>Text is analysed in your browser in this demo.</span>
+              <span>Text is analysed in your browser using simple wording rules.</span>
             </div>
 
             {/* Optional screenshot */}
@@ -280,7 +280,7 @@ export default function ScamDetectorPage() {
               <SectionCard title="Why this was flagged" description="The explanation is generated from the indicator rules that matched.">
                 <p className="text-sm leading-relaxed text-ink-700">{analysis.explanation}</p>
                 <p className="mt-3 border-t border-ink-100 pt-2 text-xs text-ink-500">
-                  Analysis type: {analysis.engine === 'rule-based-local' ? 'local rule-based scan (demo)' : 'AI service'} ·{' '}
+                  Analysis type: {analysis.engine === 'rule-based-local' ? 'local rule-based scan' : 'AI service'} ·{' '}
                   {formatDate(analysis.createdAt)}
                 </p>
               </SectionCard>

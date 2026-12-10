@@ -9,7 +9,7 @@ const res = () => ({ headers: {}, chunks: [], setHeader(k, v) { this.headers[k] 
 function db({ user = true, allowed = true, quotaError = false } = {}) {
   const calls = [];
   const backend = { calls, auth: { getUser: async () => ({ data: { user: user ? { id: 'u1' } : null }, error: null }) }, rpc: async (...args) => { calls.push(args); return { data: allowed, error: quotaError ? {} : null }; }, from: (name) => {
-    calls.push(['from', name]); const q = { select() { return q; }, eq(...v) { calls.push(['eq', ...v]); return q; }, or(v) { calls.push(['or', v]); return q; }, order() { return q; }, limit: async () => ({ data: [{ service_id: 'SRV-1', source: { service_name: 'Real service' } }], count: 1, error: null }) }; return q;
+    calls.push(['from', name]); const q = { select() { return q; }, eq(...v) { calls.push(['eq', ...v]); return q; }, or(v) { calls.push(['or', v]); return q; }, order() { return q; }, limit: async () => ({ data: [{ service_id: 'SRV-1', source: { service_name: 'Real service birth' } }], count: 1, error: null }) }; return q;
   } }; return backend;
 }
 test('fails closed for missing configuration, cross-origin, and unauthenticated requests', async () => {
@@ -28,7 +28,7 @@ test('uses only published research, carries conversation, and returns safe web c
   const fetcher = async (_url, opts) => {
     assert.equal(opts.headers.Authorization, 'Bearer test-secret'); const body = JSON.parse(opts.body); requests++;
     assert.equal(body.store, false); assert.ok(body.tools.some(t => t.type === 'web_search'));
-    if (requests === 1) { assert.equal(body.input[0].content, 'Earlier question'); return Response.json({ output: [{ type:'function_call', name:'search_published_services', call_id:'call1', arguments:JSON.stringify({query:'services'}) }] }); }
+    if (requests === 1) { assert.equal(body.input[0].content, 'Earlier question'); return Response.json({ output: [{ type:'function_call', name:'search_published_services', call_id:'call1', arguments:JSON.stringify({query:'birth'}) }] }); }
     assert.match(JSON.stringify(body.input), /Real service/);
     return Response.json({ status:'completed', output: [{ type:'web_search_call', status:'completed', action:{type:'search'} }, { type:'message', content:[{type:'output_text',text:'Here is the answer.',annotations:[{type:'url_citation',url:'https://example.org/news',title:'News',start_index:0,end_index:4},{type:'url_citation',url:'javascript:alert(1)',title:'Bad',start_index:0,end_index:4}]}] }] });
   };
@@ -63,7 +63,7 @@ test('resets intermediate text when research lookup is requested and streams the
   const sse = frames => new Response(frames.map(x => `data: ${JSON.stringify(x)}\n\n`).join(''), {status:200});
   const fetcher = async () => {
     n++;
-    if (n === 1) return sse([{type:'response.output_text.delta',delta:'Looking up'}, {type:'response.completed',response:{status:'completed',output:[{type:'function_call',name:'search_published_services',call_id:'c1',arguments:'{"query":"services"}'}]}}]);
+    if (n === 1) return sse([{type:'response.output_text.delta',delta:'Looking up'}, {type:'response.completed',response:{status:'completed',output:[{type:'function_call',name:'search_published_services',call_id:'c1',arguments:'{"query":"birth"}'}]}}]);
     return sse([{type:'response.output_text.delta',delta:'Final answer'}, {type:'response.completed',response:{status:'completed',output:[{type:'message',content:[{type:'output_text',text:'Final answer',annotations:[]}]}]}}]);
   };
   const r = res(); const request = req(); request.body.stream = true;
