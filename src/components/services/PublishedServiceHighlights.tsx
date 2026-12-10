@@ -43,7 +43,7 @@ export function PublishedServiceHighlights() {
         <h3 className="mt-2 text-lg font-semibold text-ink-950 break-words">{service.name || 'Unnamed service'}</h3>
         {(service.department || service.jurisdiction) && <p className="mt-1 text-xs text-ink-500 break-words">{[service.department, service.jurisdiction].filter(Boolean).join(' · ')}</p>}
         {service.summary && <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-ink-600 break-words">{service.summary}</p>}
-        <Link to={`/services#service-${encodeURIComponent(service.id)}`} className="mt-4 pt-1 text-sm font-semibold text-brand-800 underline underline-offset-4">View service details</Link>
+        <Link to={`/services?id=${encodeURIComponent(service.id)}`} className="mt-4 pt-1 text-sm font-semibold text-brand-800 underline underline-offset-4">View service details</Link>
       </article>)}</div>
     </>}
   </section>;

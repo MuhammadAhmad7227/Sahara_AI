@@ -116,10 +116,11 @@ describe('Brand and honesty', () => {
     expect(brand).toMatch(/not.*government|independent/i);
   });
 
-  it('does not display a demo conversation on the homepage', () => {
+  it('uses a clearly labeled scripted conversation alongside published research', () => {
     const home = files.find((f) => f.path === 'pages/public/HomePage.tsx')?.code ?? '';
     expect(home).not.toContain("t('home.demoAnswer')");
-    expect(home).toContain('Browse published services');
+    expect(home).toContain('ConversationPreview');
+    expect(home).toContain('PublishedServiceHighlights');
   });
 });
 

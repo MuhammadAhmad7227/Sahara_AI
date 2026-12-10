@@ -28,6 +28,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { LinkButton } from '@/components/common/Button';
+import { ConversationPreview } from '@/components/home/ConversationPreview';
 import { PublishedServiceHighlights } from '@/components/services/PublishedServiceHighlights';
 import { Reveal } from '@/components/common/Reveal';
 import { SaharaOrb } from '@/components/brand/SaharaOrb';
@@ -44,13 +45,13 @@ const pipeline = [
   {
     step: '01',
     title: 'You ask',
-    body: 'Type or speak in Urdu, Punjabi or English. No account needed to start.',
+    body: 'Browse published research without an account. The text assistant requires sign-in; voice is a separate private preview.',
     icon: Mic,
   },
   {
     step: '02',
     title: 'Sahara understands',
-    body: 'The assistant is not connected to published research yet.',
+    body: 'When configured, the text assistant can retrieve published research; availability depends on server configuration.',
     icon: Languages,
   },
   {
@@ -151,16 +152,22 @@ export default function HomePage() {
                 {t('home.subtitle')}
               </p>
 
+              <p className="mt-5 text-sm font-medium text-brand-900" dir="auto">{t('preview.welcome')}</p>
+              <form action="/services" method="get" className="mt-5 flex max-w-lg gap-2" role="search">
+                <label htmlFor="home-service-search" className="sr-only">{t('preview.searchLabel')}</label>
+                <input id="home-service-search" name="q" type="search" dir="auto" maxLength={100} placeholder={t('preview.searchLabel')} className="min-w-0 flex-1 rounded-xl border border-brand-900/20 bg-white px-4 py-3 text-sm text-ink-950" />
+                <button className="rounded-xl bg-brand-900 px-4 py-3 text-sm font-semibold text-white" type="submit">{t('preview.searchButton')}</button>
+              </form>
               <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <LinkButton
                   to="/assistant"
                   size="lg"
                   trailingIcon={<ArrowRight className="size-4 dir-arrow" aria-hidden="true" />}
                 >
-                  {t('nav.talkToSahara')}
+                  {t('preview.chat')}
                 </LinkButton>
-                <LinkButton to="/services" size="lg" variant="outline">
-                  {t('home.secondaryCta')}
+                <LinkButton to="/assistant#live-voice-heading" size="lg" variant="outline">
+                  {t('preview.talk')}
                 </LinkButton>
               </div>
 
@@ -182,31 +189,7 @@ export default function HomePage() {
 
             {/* ---- Product panel: the hero object ---- */}
             <div className="relative mx-auto w-full max-w-[30rem] lg:max-w-none">
-              <div className="relative panel-night overflow-hidden">
-
-                {/* Panel chrome */}
-                <div className="relative flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <SaharaOrb size={30} />
-                    <div className="leading-none">
-                      <p className="text-[0.8125rem] font-semibold text-white">Sahara AI</p>
-                      <p className="mt-1 text-[0.625rem] uppercase tracking-[0.12em] text-sand-300/70">
-                        {t('nav.assistant')}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2 py-0.5 text-[0.625rem] font-semibold tracking-wide text-emerald-100">
-                    <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse-soft" />
-                    Research
-                  </span>
-                </div>
-
-                <div className="relative space-y-3 px-4 py-6 text-sand-50">
-                  <p className="font-semibold">Service information</p>
-                  <p className="text-sm leading-relaxed">Browse research records published by a reviewer. Other data-based tools are not connected yet.</p>
-                  <Link to="/services" className="inline-block underline">Browse published services</Link>
-                </div>
-              </div>
+              <ConversationPreview />
 
               {/* Floating corroboration card — level 3 above the hero object. */}
               <div className="absolute -bottom-5 -start-3 hidden w-48 panel px-3 py-2.5 sm:block">
@@ -273,7 +256,7 @@ export default function HomePage() {
               <span className="display-serif italic text-brand-800">With clear limits.</span>
             </h2>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-600">
-              The assistant is not yet connected to published research. Browse published services and confirm important information with the responsible official office.
+              The text assistant can retrieve published research when configured. Browse the catalogue and confirm important information with the responsible official office.
             </p>
           </Reveal>
 
@@ -391,7 +374,7 @@ export default function HomePage() {
                 <span className="display-serif italic text-sand-200">In your own language.</span>
               </h2>
               <p className="mt-3 text-[0.875rem] leading-relaxed text-brand-100/85">
-                The assistant is not connected to published research yet. Browse published services and confirm important details with the relevant office.
+                When configured, the text assistant can retrieve published research; availability depends on server configuration. Browse published services and confirm important details with the relevant office.
               </p>
             </div>
 

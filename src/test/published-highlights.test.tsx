@@ -16,7 +16,7 @@ describe('Published service highlights', () => {
     expect(await screen.findByText('Actual service')).toBeInTheDocument();
     expect(screen.getByText('Actual summary')).toBeInTheDocument();
     expect(screen.getAllByText('Civic')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: 'View service details' })).toHaveAttribute('href', '/services#service-r-1');
+    expect(screen.getByRole('link', { name: 'View service details' })).toHaveAttribute('href', '/services?id=r-1');
     expect(fetchMock).toHaveBeenCalledWith('/api/research-services?page=1', expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
   it('explains when there are no published records', async () => {

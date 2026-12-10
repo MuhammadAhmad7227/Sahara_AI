@@ -168,7 +168,7 @@ export function AssistantMessage({ text, answer, onFeedback, feedbackGiven }: Ch
 
           {answer?.researchRecords && answer.researchRecords.length > 0 && <div className="mt-3 rounded-lg border border-ink-200 bg-cream p-3 text-xs text-ink-700">
             <p>Published research records supplied to the assistant (not independently verified):</p>
-            <ul className="mt-2 space-y-1">{answer.researchRecords.map(record => <li key={record.id}><Link className="text-brand-800 underline" to="/services">{record.name || record.id}</Link></li>)}</ul>
+            <ul className="mt-2 space-y-1">{answer.researchRecords.map(record => <li key={record.id}><Link className="text-brand-800 underline" to={`/services?id=${encodeURIComponent(record.id)}`}>{record.name || record.id}</Link></li>)}</ul>
           </div>}
           {answer?.generatedBy === 'api' && <div className="mt-3 rounded-lg border border-ink-200 bg-cream p-3 text-xs text-ink-700">
             <p>{answer.webSearched ? 'Web search was used.' : 'No web search was reported for this answer.'}</p>

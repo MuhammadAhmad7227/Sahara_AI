@@ -1,0 +1,51 @@
+# Sahara AI: initial platform audit and implementation plan
+
+This is a code and configuration audit, not a claim that every interactive element or live integration has been tested. No research records were modified during the initial audit; the separately approved usage-controls migration was subsequently applied.
+
+## Current architecture
+- React 19, TypeScript, Vite, React Router and Tailwind; existing language infrastructure keeps the shell left-to-right and uses Urdu and Shahmukhi Punjabi text direction on content.
+- Vercel serves the SPA and serverless API routes: `research-services`, `research-review`, `assistant`, and `realtime-session`. Server-side Supabase credentials and OpenAI keys must not be exposed to the browser.
+- Citizen authentication uses Supabase Auth. Reviewer authorization is enforced separately by the server. Real signup, email delivery, confirmation, password recovery, and cross-device behavior have not been fully tested. Password recovery is explicitly unavailable.
+- The connected Supabase public schema contains `research_services`, `research_import_staging`, `research_reviewers`, and `research_review_events`. The review RPC updates records with optimistic version checks and an audit event. RLS is enabled; direct anonymous and authenticated SELECT on those tables was absent at the last inspection. The API uses the server role and must retain its explicit published-only filter.
+- The database reported 570 records marked published. The count and publication status are not evidence of independent verification. The dataset includes source claims and some source fields that are not valid URLs; fees, deadlines and requirements need source review. Published records are read-only in the public API.
+- The homepage and `/services` read the published-research API. The API contains research descriptions, departments, categories, jurisdiction, documents, steps, fees, processing times and candidate source links where available. It does not currently provide official eligibility, contacts, service images, genuine popularity metrics, or a separate legal document library.
+
+## Feature status and risks
+- **Service directory:** published-only listing and pagination. This branch adds keyword, department, category, and jurisdiction filters; local mocked tests do not establish production integration or completeness of matches.
+- **Research reviewer:** authenticated and restricted server-side; live bulk publication and the accuracy of all individual records have not been independently verified.
+- **Text assistant:** server-side OpenAI Responses integration with web-search tool and published-record tool, authenticated requests, citations and streaming code. It fails closed unless its database usage function and limits are configured. The owner later approved and applied the usage-controls migration; quota configuration and live testing are still required. No live paid model, web search, citation or multilingual end-to-end test has been completed. Request limits do not guarantee a financial spending limit.
+- **Realtime voice:** The branch adds Supabase authentication and shared request quotas to the WebRTC preview access-code gate; it does not integrate the research/web workflow and has no server-enforced call duration or monetary spending cap. The deployed version may differ until redeployed. Actual Punjabi speech understanding and voice output have not been tested. Do not portray it as production-ready or independently verified.
+- **Other public routes:** applications, readiness, complaints, documents, welfare, emergency, offices, legal, lawyers, feedback and saved services currently show unavailable notices. Underlying earlier demo modules remain in the repository but are not a source of verified public information.
+- **Dashboard:** some drafts and history are browser-local and not account-synced; saved services are unavailable. Notifications, synced checklists, legal bookmarks and synced conversation history are not implemented.
+- **External data:** no scheduled, authorized government-source sync, news/RSS pipeline, document version tracking or legal library is implemented. Internet access via a model search, once tested and enabled, is not equivalent to official verification or a continuously updated dataset.
+- **UI QA:** route and component tests are primarily mocked. A complete browser audit of every form and control, real authentication and voice tests, and the requested screenshots at widths 320, 375, 390, 414, 768, 1024, 1280, 1440, and 1920 remain outstanding.
+
+## Phased plan
+1. Make published research searchable with clear loading, error and empty states, retaining publication controls and source caveats. Validate the production API and real data after review and deployment.
+2. Verify the installed assistant usage controls, configure per-user and global limits and provider spending controls, then test signed-in database, current-web, follow-up, citation and multilingual paths end to end. The existing code should not be described as working before those tests.
+3. Test authenticated, rate-limited preview session creation and add server-enforced duration, consent, concurrency and spending controls. Integrate source-aware retrieval, transcripts and interruption/reconnection; test actual speech in each requested language before claiming support.
+4. Agree on authoritative sources, access permissions, schedules and provenance requirements. Build one permitted connector at a time, recording source URLs, dates, status, and failures. Do not mark information verified without an actual review process; do not bypass access restrictions.
+5. Design separate versioned legal and departmental records, review workflows, and user-owned data with RLS. Preserve existing research; migrations must be reviewed and approved before applying. Add saved services, checklists and history only when account isolation and retention are tested.
+6. Perform end-to-end, security, accessibility, responsive and production deployment checks before declaring the platform complete.
+
+## Directory increment: validation notes
+
+Read-only SQL against the connected database returned 10 published records with “birth” in the searched fields, 392 with “Punjab” in jurisdiction, and 5 matching both conditions. All 570 published IDs matched the exact-lookup input format. A search for the Urdu word for birth in service names returned zero; search matches stored text and is not translation. These SQL checks validate fields and representative data, **not** the PostgREST HTTP filter serialization or an end-to-end deployed request. Search strips punctuation into word separators and accepts at most six words per field.
+
+The branch also adds exact published-record links from homepage cards and assistant research references. Unpublished or missing IDs return an unavailable state. API and UI tests are mocked; real deployed link behavior remains untested.
+
+## Usage controls applied
+
+The owner approved the assistant usage migration. The connected project now has the table and function; a read-only privilege check confirmed RLS, no anonymous or authenticated table SELECT, no anonymous function execution, and service-role execution. A null-user request returned false. Valid-user reservations, concurrent quota enforcement, live configuration and paid requests remain untested. The table contains counters, not prompts; request-count limits are not a monetary spending cap.
+
+## Homepage conversation increment
+
+The hero includes a scripted, explicitly labeled animated conversation, accessible transcript, pause control, reduced-motion support and an illustrative waveform; it performs no search and does not access the microphone. The service search submits to the published research directory. Voice links to the existing private preview and does not start audio automatically. No real voice, provider, or browser end-to-end test is implied by this illustration.
+
+## Voice quota increment
+
+Voice preview starts now require a Supabase bearer token and the shared assistant quota reservation, as well as the existing access code. Failed upstream starts count against quota. This change is locally mocked and not deployed or tested with OpenAI. The five-minute browser timer is not a server-side limit and cannot prevent a modified client from keeping a call open. There is no server-enforced concurrent-session cap, no automatic live transcript, no verified-source integration and no tested Punjabi speech. Do not offer this as production voice.
+
+## Voice transcript increment
+
+The private preview now requests optional provider-side input transcription and displays returned user and assistant transcript events in page memory, with a clear control and accuracy/cost disclosure. Server VAD is configured to request interruption on speech. It does not guarantee what the model heard, exact event ordering, Punjabi accuracy, privacy outside the application, or interruption behavior. The browser stores up to 100 turns of 4,000 characters; a new attempt resets the display. Tests simulate provider events and WebRTC. Live provider access, pronunciation, interruption, and production controls remain unverified. `OPENAI_TRANSCRIPTION_MODEL` may override the `gpt-transcribe` default if the OpenAI project supports the chosen model; transcription can incur additional charges.

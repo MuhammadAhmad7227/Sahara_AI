@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowUp,
   Info,
@@ -46,6 +46,10 @@ const SESSION_KEY = 'sahara.assistant.thread';
 export default function AssistantPage() {
   const { language, setLanguage, t, speechLocale, textDir } = useLanguage();
   const { user } = useAuth();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#live-voice-heading') document.getElementById('live-voice-heading')?.scrollIntoView();
+  }, [hash]);
   const userId = user?.id ?? null;
   const userIdRef = useRef(userId);
   userIdRef.current = userId;
