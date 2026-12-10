@@ -45,8 +45,8 @@ const pipeline = [
 const guardrails = [
   { title: 'Drafts, not filings', body: 'Generated applications and complaints carry a visible draft label. They are never submitted anywhere by Sahara AI.', icon: FileText },
   { title: 'Indicators, not verdicts', body: 'Scam analysis reports wording patterns and safety steps. It does not prove that a message is fraudulent.', icon: ShieldCheck },
-  { title: 'Review, not certification', body: 'The document analyzer extracts text and flags items for review. It does not certify a document as genuine.', icon: BookOpenCheck },
-  { title: 'Matching, not eligibility', body: 'The welfare assistant shows programmes whose stored criteria may match. The programme authority decides.', icon: RefreshCw },
+  { title: 'Review, not certification', body: 'The document tool extracts text from images on your device. It does not certify a document as genuine.', icon: BookOpenCheck },
+  { title: 'Matching, not eligibility', body: 'The welfare page searches published research. It does not check eligibility; the programme authority decides.', icon: RefreshCw },
   { title: 'No private records', body: 'Sahara AI does not access government databases, does not track application status, and does not query your records.', icon: Lock },
   { title: 'Three languages, one system', body: 'The interface offers English, Urdu and Shahmukhi Punjabi. Text direction follows the script while navigation and controls keep their order.', icon: Languages },
 ];
