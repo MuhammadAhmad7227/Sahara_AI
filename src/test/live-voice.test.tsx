@@ -3,6 +3,7 @@ import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LiveVoice } from '@/components/assistant/LiveVoice';
 import { renderWithProviders } from '@/test/testUtils';
+import { currentSession } from '@/services/api/auth';
 
 vi.mock('@/services/api/auth', async importOriginal => {
   const original = await importOriginal<typeof import('@/services/api/auth')>();
@@ -30,6 +31,7 @@ const getUserMedia = vi.fn();
 
 beforeEach(() => {
   track.enabled = true; vi.clearAllMocks();
+  vi.mocked(currentSession).mockResolvedValue({ token: 'user-token' } as Awaited<ReturnType<typeof currentSession>>);
   getUserMedia.mockResolvedValue(stream);
   vi.stubGlobal('RTCPeerConnection', FakePeer);
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('v=0\r\nanswer', { status: 200, headers: { 'content-type': 'application/sdp' } })));
@@ -38,10 +40,9 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); delete (navigator as unknown as { mediaDevices?: unknown }).mediaDevices; });
 
 describe('Live voice preview', () => {
-  it('starts a gated session, mutes the microphone and releases resources', async () => {
+  it('starts without a code, mutes the microphone and releases resources', async () => {
     const user = userEvent.setup();
     renderWithProviders(<LiveVoice />);
-    await user.type(screen.getByLabelText('Voice preview access code'), 'my-preview-code');
     await user.click(screen.getByRole('button', { name: 'Start voice conversation' }));
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     expect(fetch).toHaveBeenCalledWith('/api/realtime-session', expect.objectContaining({ method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer user-token' }) }));
@@ -52,13 +53,22 @@ describe('Live voice preview', () => {
     await user.click(screen.getByRole('button', { name: 'End conversation' }));
     expect(track.stop).toHaveBeenCalled();
     expect(peer.close).toHaveBeenCalled();
-    expect(screen.getByLabelText('Voice preview access code')).toHaveValue('');
+    expect(screen.queryByLabelText('Voice preview access code')).not.toBeInTheDocument();
+  });
+
+  it('requires sign-in before asking for the microphone', async () => {
+    vi.mocked(currentSession).mockResolvedValue(null);
+    const user = userEvent.setup();
+    renderWithProviders(<LiveVoice />);
+    await user.click(screen.getByRole('button', { name: 'Start voice conversation' }));
+    expect(await screen.findByText('Sign in before starting voice.')).toBeInTheDocument();
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('shows bounded transcript events and lets the user clear them', async () => {
     const user = userEvent.setup();
     renderWithProviders(<LiveVoice />);
-    await user.type(screen.getByLabelText('Voice preview access code'), 'test-code');
     await user.click(screen.getByRole('button', { name: 'Start voice conversation' }));
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     await act(async () => {
@@ -77,7 +87,6 @@ describe('Live voice preview', () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ error: 'not_configured' }), { status: 503, headers: { 'content-type': 'application/json' } }));
     const user = userEvent.setup();
     renderWithProviders(<LiveVoice />);
-    await user.type(screen.getByLabelText('Voice preview access code'), 'test-code');
     await user.click(screen.getByRole('button', { name: 'Start voice conversation' }));
     expect(await screen.findByText(/not configured on the server/i)).toBeInTheDocument();
     expect(track.stop).toHaveBeenCalled();
@@ -89,7 +98,6 @@ describe('Live voice preview', () => {
     getUserMedia.mockReturnValue(new Promise((resolve) => { grant = resolve; }));
     const user = userEvent.setup();
     renderWithProviders(<LiveVoice />);
-    await user.type(screen.getByLabelText('Voice preview access code'), 'test-code');
     await user.click(screen.getByRole('button', { name: 'Start voice conversation' }));
     await user.click(screen.getByRole('button', { name: 'End conversation' }));
     await act(async () => { grant(stream); });

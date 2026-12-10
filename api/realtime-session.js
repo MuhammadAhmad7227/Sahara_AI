@@ -1,8 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
 import { createBackend, sameOrigin } from '../server/supabase.js';
 
-// Demo accounts are client-side only; never treat them as authentication here.
-// This gate is an interim private-preview control, not public-production auth.
+// Supabase authentication and shared request quotas are mandatory.
 export function makeHandler(getBackend = createBackend, callFetch = (...args) => fetch(...args)) {
 return async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -13,12 +11,7 @@ return async function handler(req, res) {
     return fail(405, 'method_not_allowed');
   }
   const key = process.env.OPENAI_API_KEY;
-  const code = process.env.VOICE_ACCESS_CODE;
-  if (!key || !code || Buffer.byteLength(code) < 32) return fail(503, 'not_configured');
-  const provided = typeof req.headers['x-voice-access-code'] === 'string' ? req.headers['x-voice-access-code'] : '';
-  const a = Buffer.from(provided);
-  const b = Buffer.from(code);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return fail(403, 'access_denied');
+  if (!key) return fail(503, 'not_configured');
 
   if (!sameOrigin(req)) return fail(403, 'invalid_origin');
   const db = getBackend();

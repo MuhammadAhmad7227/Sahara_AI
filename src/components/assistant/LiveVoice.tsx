@@ -13,7 +13,6 @@ type Resources = { peer: RTCPeerConnection | null; stream: MediaStream | null; a
 export function LiveVoice() {
   const { t, language } = useLanguage();
   const [status, setStatus] = useState<Status>('idle');
-  const [code, setCode] = useState('');
   const [muted, setMuted] = useState(false);
   const [turns, setTurns] = useState<VoiceTurn[]>([]);
   const [transcriptionFailed, setTranscriptionFailed] = useState(false);
@@ -36,7 +35,6 @@ export function LiveVoice() {
     cleanup();
     setStatus('idle');
     setMuted(false);
-    setCode('');
     setMessage(notice ?? null);
   }, [cleanup]);
 
@@ -45,7 +43,7 @@ export function LiveVoice() {
   useEffect(() => { end(); }, [language, end]);
 
   const start = async () => {
-    if (resources.current || !code.trim()) return;
+    if (resources.current) return;
     setMessage(null);
     setTurns([]); setTranscriptionFailed(false);
     if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') {
@@ -97,16 +95,15 @@ export function LiveVoice() {
       if (resources.current !== r) return;
       const response = await fetch('/api/realtime-session', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Voice-Access-Code': code, Authorization: `Bearer ${session.token}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
         body: JSON.stringify({ sdp: peer.localDescription?.sdp, language }),
         signal: r.abort.signal,
       });
       if (resources.current !== r) return;
-      setCode('');
-      if (!response.ok) {
+        if (!response.ok) {
         const data = await response.json().catch(() => ({})) as { error?: string };
         if (resources.current !== r) return;
-        end(response.status === 401 ? 'live.signInRequired' : response.status === 429 ? 'live.usageLimit' : data.error === 'not_configured' || data.error === 'usage_controls_unavailable' ? 'live.notConfigured' : data.error === 'access_denied' ? 'live.accessDenied' : 'live.failed');
+        end(response.status === 401 ? 'live.signInRequired' : response.status === 429 ? 'live.usageLimit' : data.error === 'not_configured' || data.error === 'usage_controls_unavailable' ? 'live.notConfigured' : 'live.failed');
         return;
       }
       if (!response.headers.get('content-type')?.includes('application/sdp')) { end('live.failed'); return; }
@@ -136,10 +133,7 @@ export function LiveVoice() {
       <p dir="auto" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950">{t('live.notice')}</p>
       <p dir="auto" className="mt-2 text-xs text-ink-600">{t('live.quotaNotice')}</p>
       {status === 'idle' && <div className="mt-3 flex flex-wrap items-end gap-2">
-        <label className="min-w-0 flex-1 text-xs font-medium text-ink-700">{t('live.code')}
-          <input type="password" autoComplete="off" maxLength={256} value={code} onChange={(event) => setCode(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-ink-300 bg-white px-3 text-sm" />
-        </label>
-        <Button onClick={() => void start()} disabled={!code.trim()} leadingIcon={<Mic className="size-4" aria-hidden="true" />}>{t('live.start')}</Button>
+        <Button onClick={() => void start()} leadingIcon={<Mic className="size-4" aria-hidden="true" />}>{t('live.start')}</Button>
       </div>}
       {status !== 'idle' && <div className="mt-3 flex flex-wrap items-center gap-2">
         {status === 'connected' && <Button variant="outline" onClick={toggleMute} aria-pressed={muted} leadingIcon={muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}>{t(muted ? 'live.unmute' : 'live.mute')}</Button>}
