@@ -1,6 +1,7 @@
 import { createBackend, sameOrigin } from '../server/supabase.js';
 import { classifyProviderLimit } from '../server/openai-errors.js';
 import { retrievePublishedServices } from '../server/research-retrieval.js';
+import { claimRateWindow } from '../server/assistant-rate-limit.js';
 
 const LANGUAGES = ['en', 'ur', 'pa'];
 const MAX_ROUNDS = 3;
@@ -73,6 +74,9 @@ export function makeHandler(getBackend = createBackend, callFetch = (...args) =>
     try {
       const identity = await db.auth.getUser(auth.slice(7));
       if (identity.error || !identity.data?.user?.id) return res.status(401).json({ error: 'sign_in_required' });
+      let allowed;
+      try { allowed = await claimRateWindow(db, identity.data.user.id); } catch { return res.status(503).json({ error: 'rate_check_unavailable' }); }
+      if (!allowed) { res.setHeader('Retry-After', '60'); return res.status(429).json({ error: 'app_rate_limit' }); }
       const messages = history.map(t => ({ role: t.role, content: t.text }));
       messages.push({ role: 'user', content: question.trim() });
       let records = 0;

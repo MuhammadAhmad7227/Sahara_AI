@@ -17,11 +17,11 @@ test('fails closed for missing configuration, cross-origin, and unauthenticated 
   setup(); r = res(); await makeHandler(() => db())(req({headers:{host:'sahara.test',origin:'https://evil.test',authorization:'Bearer valid'}}), r); assert.equal(r.code, 403);
   r = res(); await makeHandler(() => db({user:false}))(req(), r); assert.equal(r.code, 401);
 });
-test('rejects invalid input and does not require app usage limits', async () => {
+test('rejects invalid input and reserves a rate window', async () => {
   setup(); let called = false; const fetcher = async () => { called = true; return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:'Hello',annotations:[]}]}]}); };
   let r = res(); await makeHandler(() => db(), fetcher)(req({body:{question:'x'.repeat(801),language:'en',history:[]}}), r); assert.equal(r.code, 400); assert.equal(called, false);
-  const backend = db({allowed:false, quotaError:true}); r = res(); await makeHandler(() => backend, fetcher)(req(), r);
-  assert.equal(r.code, 200); assert.equal(called, true); assert.equal(backend.calls.some(c => c[0] === 'claim_assistant_request'), false);
+  const backend = db(); r = res(); await makeHandler(() => backend, fetcher)(req(), r);
+  assert.equal(r.code, 200); assert.equal(called, true); assert.ok(backend.calls.some(c => c[0] === 'claim_assistant_rate_window'));
 });
 test('uses only published research, carries conversation, and returns safe web citations without secrets', async () => {
   setup(); const backend = db(); let requests = 0;
@@ -86,4 +86,12 @@ test('classifies provider billing and rate errors without exposing provider deta
     const r = res(); await makeHandler(() => db(), async () => Response.json({ error: { code, message: 'private detail' } }, {status:429}))(req(), r);
     assert.equal(r.code, 429); assert.equal(r.body.error, expected); assert.doesNotMatch(JSON.stringify(r.body), /private detail/);
   }
+});
+
+test('rate limits before provider calls and fails closed when rate storage fails', async () => {
+  setup(); let calls = 0; const fetcher = async () => { calls++; return Response.json({}); };
+  let r = res(); await makeHandler(() => db({allowed:false}), fetcher)(req(), r);
+  assert.equal(r.code, 429); assert.equal(r.body.error, 'app_rate_limit'); assert.equal(r.headers['Retry-After'], '60');
+  r = res(); await makeHandler(() => db({quotaError:true}), fetcher)(req(), r);
+  assert.equal(r.code, 503); assert.equal(r.body.error, 'rate_check_unavailable'); assert.equal(calls, 0);
 });

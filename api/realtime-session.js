@@ -1,5 +1,6 @@
 import { createBackend, sameOrigin } from '../server/supabase.js';
 import { classifyProviderLimit } from '../server/openai-errors.js';
+import { claimRateWindow } from '../server/assistant-rate-limit.js';
 
 // Verify Supabase authentication before making a provider request.
 export function makeHandler(getBackend = createBackend, callFetch = (...args) => fetch(...args)) {
@@ -27,6 +28,9 @@ return async function handler(req, res) {
   try {
     const identity = await db.auth.getUser(auth.slice(7));
     if (identity.error || !identity.data?.user?.id) return fail(401, 'sign_in_required');
+    let allowed;
+    try { allowed = await claimRateWindow(db, identity.data.user.id); } catch { return fail(503, 'rate_check_unavailable'); }
+    if (!allowed) { res.setHeader('Retry-After', '60'); return fail(429, 'app_rate_limit'); }
   } catch { return fail(503, 'authentication_unavailable'); }
   const languages = { en: 'English', ur: 'Urdu', pa: 'Punjabi (Shahmukhi)' };
   const session = {

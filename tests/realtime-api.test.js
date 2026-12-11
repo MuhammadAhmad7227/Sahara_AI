@@ -66,14 +66,15 @@ test('does not expose provider errors or secrets', async () => {
 });
 
 
-test('requires real authentication but no longer applies app usage quotas', async () => {
+test('requires authentication and rate limits before starting voice sessions', async () => {
   configure(); let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response('v=0', { status: 200 }); };
   let res = response(); await handler(request({ headers: { host: 'sahara.test', origin: 'https://sahara.test' } }), res);
   assert.equal(res.statusCode, 401); assert.equal(calls, 0);
-  const noQuotaDb = { ...db, rpc: async () => { throw new Error('quota should not be called'); } };
-  res = response(); await makeHandler(() => noQuotaDb)(request(), res);
-  assert.equal(res.statusCode, 200); assert.equal(calls, 1);
+  res = response(); await makeHandler(() => ({ ...db, rpc: async () => ({data: false, error: null}) }))(request(), res);
+  assert.equal(res.statusCode, 429); assert.equal(res.body.error, 'app_rate_limit'); assert.equal(calls, 0);
+  res = response(); await makeHandler(() => ({ ...db, rpc: async () => ({data: null, error: {}}) }))(request(), res);
+  assert.equal(res.statusCode, 503); assert.equal(res.body.error, 'rate_check_unavailable'); assert.equal(calls, 0);
 });
 
 

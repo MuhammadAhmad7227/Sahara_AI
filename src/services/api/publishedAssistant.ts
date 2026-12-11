@@ -2,6 +2,7 @@ import { currentSession } from '@/services/api/auth';
 import type { AssistantAnswer, AssistantAskRequest } from '@/types/domain';
 
 function providerError(code?: string): string {
+  if (code === 'app_rate_limit') return 'Sahara AI is receiving too many requests. Please wait a minute and try again.';
   if (code === 'provider_billing') return 'The AI provider reports an account quota or billing issue. Please contact the site administrator.';
   if (code === 'provider_rate_limit') return 'The AI provider is temporarily limiting requests. Please try again later.';
   return 'The AI provider could not accept this request. Please try again or contact the site administrator.';
